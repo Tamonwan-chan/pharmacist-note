@@ -262,6 +262,29 @@
   .sheet-head form{margin:0;}
   .sticker-body{flex:1 1 auto; min-height:0; overflow:hidden; padding:3mm 3mm 4.5mm; font-size:11pt; line-height:1.3; white-space:pre-wrap; overflow-wrap:anywhere;}
 
+  /* Rx label sticker: drug name header + instructions; font sizes are shrunk to fit in JS */
+  .sticker.rx .rx-head{margin:0 3mm; padding:2.5mm 0 1mm; border-bottom:0.5mm solid #000;}
+  .rx-name{font-size:16pt; line-height:1.2; font-weight:700; white-space:nowrap; overflow:hidden;}
+  .rx-thai{font-size:11pt; line-height:1.25;}
+  .rx-thai:empty{display:none;}
+  .sticker.rx .sticker-body{padding:1.5mm 3mm 4.5mm; font-size:12pt;}
+
+  /* Rx label page */
+  .rx-results{border-top:1px solid var(--separator);}
+  .rx-item{
+    display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%;
+    border:0; background:none; font:inherit; color:var(--label); text-align:left; cursor:pointer;
+  }
+  .rx-item:hover, .rx-item.active{background:rgba(0,136,255,0.1);}
+  .rx-item-name{font-weight:600;}
+  .rx-item-sub{font-size:13px; line-height:18px; color:var(--label-2);}
+  .rx-empty{font-size:15px; color:var(--label-2);}
+  #rxText{min-height:150px;}
+  .rx-preview{display:flex; justify-content:center; padding:20px 0; overflow-x:auto;}
+  .rx-preview .sticker{flex:0 0 auto; border-radius:2mm; box-shadow:0 0 0 1px rgba(0,0,0,0.1), 0 4px 14px rgba(0,0,0,0.1);}
+  .rx-warn{font-size:13px; line-height:18px; color:var(--red); text-align:center;}
+  .rx-warn:empty{display:none;}
+
   /* sidebar menu (becomes a tab bar on narrow screens) */
   body{padding-left:248px;}
   .sidebar{
@@ -303,6 +326,7 @@
   <a href="#mr">MR Service</a>
   <a href="#adr">ADR / แพ้ยา</a>
   <a href="#note">Pharmacist's note</a>
+  <a href="#label">ฉลากยา (Rx Label)</a>
 </nav>
 
 <div class="wrap">
@@ -380,7 +404,7 @@
         <textarea id="output" readonly></textarea>
         <div class="toolbar">
           <button class="btn btn-accent btn-lg copy-btn" type="button">คัดลอกข้อความ</button>
-          <button class="btn btn-lg print-btn" type="button">พิมพ์สติกเกอร์ (80×60 มม.)</button>
+          <button class="btn btn-lg print-btn" type="button">พิมพ์สติกเกอร์ (80×60 มม.) · Ctrl+Enter</button>
           <div class="save-status"></div>
         </div>
       </div>
@@ -521,7 +545,7 @@
       <textarea class="output" id="adrOutput" readonly></textarea>
       <div class="toolbar">
         <button class="btn btn-accent btn-lg copy-btn" type="button">คัดลอกข้อความ</button>
-        <button class="btn btn-lg print-btn" type="button">พิมพ์สติกเกอร์ (80×60 มม.)</button>
+        <button class="btn btn-lg print-btn" type="button">พิมพ์สติกเกอร์ (80×60 มม.) · Ctrl+Enter</button>
         <div class="save-status"></div>
       </div>
     </div></div>
@@ -580,10 +604,62 @@
       <textarea class="output" id="pnOutput" readonly></textarea>
       <div class="toolbar">
         <button class="btn btn-accent btn-lg copy-btn" type="button">คัดลอกข้อความ</button>
-        <button class="btn btn-lg print-btn" type="button">พิมพ์สติกเกอร์ (80×60 มม.)</button>
+        <button class="btn btn-lg print-btn" type="button">พิมพ์สติกเกอร์ (80×60 มม.) · Ctrl+Enter</button>
         <div class="save-status"></div>
       </div>
     </div></div>
+  </section>
+</div>
+
+<!-- ================= Rx label (ฉลากยา) ================= -->
+<div class="page" id="page-label" hidden>
+  <div class="page-head">
+    <div>
+      <h1>ฉลากยา (Rx Label)</h1>
+      <div class="sub">ค้นหายาแล้วพิมพ์ฉลากคำแนะนำการใช้ยา ขนาด 80×60 มม.</div>
+    </div>
+  </div>
+
+  <section class="section sec-info">
+    <h2 class="section-title"><span class="step">1</span>ค้นหายา</h2>
+    <div class="card">
+      <div class="cell">
+        <div class="field">
+          <label for="rxName">ชื่อยา (พิมพ์ภาษาไทย อังกฤษ หรือกลุ่มยา)</label>
+          <input type="text" id="rxName" autocomplete="off" placeholder="เช่น paracetamol หรือ พารา"
+                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rxResults">
+        </div>
+      </div>
+      <div class="rx-results" id="rxResults" role="listbox" hidden></div>
+      <div class="cell">
+        <div class="field">
+          <label for="rxThai">คำอ่าน / ชื่อไทย</label>
+          <input type="text" id="rxThai" placeholder="(พา-รา-เซ-ตา-มอล)">
+        </div>
+      </div>
+      <button class="cell row-btn" id="rxClear" type="button">ล้างฉลาก</button>
+    </div>
+    <div class="group-footer" id="rxCount"></div>
+  </section>
+
+  <section class="section sec-note">
+    <h2 class="section-title"><span class="step">2</span>คำแนะนำบนฉลาก (แก้ไขได้)</h2>
+    <div class="card"><div class="cell">
+      <textarea id="rxText" placeholder="เลือกยาเพื่อแสดงคำแนะนำ หรือพิมพ์เอง (1 บรรทัด = 1 บรรทัดบนฉลาก)"></textarea>
+    </div></div>
+    <div class="group-footer">แก้ที่นี่ใช้กับฉลากนี้เท่านั้น ถ้าจะแก้ข้อความถาวรให้แก้ในไฟล์ drug_labels.js</div>
+  </section>
+
+  <section class="section sec-output">
+    <h2 class="section-title"><span class="step">3</span>ตัวอย่างฉลาก</h2>
+    <div class="card"><div class="cell">
+      <div class="rx-preview" id="rxPreview"></div>
+      <div class="rx-warn" id="rxWarn"></div>
+      <div class="toolbar">
+        <button class="btn btn-accent btn-lg print-btn" type="button">พิมพ์สติกเกอร์ (80×60 มม.) · Ctrl+Enter</button>
+      </div>
+    </div></div>
+    <div class="group-footer">ปุ่มลัด: <code>/</code> ไปช่องค้นหา · <code>↑</code> <code>↓</code> เลื่อนรายการ · <code>Enter</code> เลือกยา · <code>Ctrl+Enter</code> พิมพ์</div>
   </section>
 </div>
 
@@ -656,6 +732,7 @@
       <div class="cell help-row"><span>Enter ในช่องชื่อยา</span><span class="help-desc">เลือกยาตัวแรกที่ตรงกัน แล้วไปช่องวิธีใช้</span></div>
       <div class="cell help-row"><span>Tab ในช่องชื่อยา</span><span class="help-desc">ข้ามช่องความแรงไปช่องวิธีใช้ (ถ้ามีความแรงแล้ว)</span></div>
       <div class="cell help-row"><span>Enter ในช่องวิธีใช้ (แถวสุดท้าย)</span><span class="help-desc">เพิ่มรายการยาแถวใหม่</span></div>
+      <div class="cell help-row"><span>Ctrl+Enter</span><span class="help-desc">พิมพ์สติกเกอร์ (ใช้ได้ทุกหน้า)</span></div>
     </div>
   </div>
 </dialog>
@@ -785,6 +862,8 @@
 </template>
 
 <datalist id="drugListOptions"></datalist>
+
+<script src="drug_labels.js"></script>
 
 <datalist id="hospitalOptions">
   <option value="รพ.นครพิงค์">
@@ -1253,8 +1332,12 @@ const stickerTpl = $('#stickerTpl');
 
 const indentOf = s => s.match(/^ */)[0].length;
 
+// what the sticker shows on the current page; used to tell if the print area is out of date
+const stickerKey = () => page.kind === 'label' ? labelKey() : $(page.out).value;
+
 // fills stickers line by line; a line that does not fit starts the next sticker
 function buildStickers(){
+  if (page.kind === 'label') return buildLabelSticker();
   const text = $(page.out).value;
   printArea.innerHTML = '';
   let body;
@@ -1295,16 +1378,39 @@ function buildStickers(){
 
 // Ctrl+P also prints the sticker
 window.addEventListener('beforeprint', () => {
-  if (printArea.dataset.text !== $(page.out).value) buildStickers();
+  if (printArea.dataset.text !== stickerKey()) buildStickers();
 });
 
+let printing = false;
 async function printSticker(){
-  await document.fonts.ready;
-  buildStickers();
-  window.print();
+  if (printing) return;
+  if (page.kind === 'label' && !rxName.value.trim()){
+    showFlash('กรุณาเลือกยาก่อนพิมพ์');
+    rxName.focus();
+    return;
+  }
+  printing = true;
+  try{
+    await document.fonts.ready;
+    buildStickers();
+    window.print();
+  } finally {
+    printing = false;
+  }
 }
 
 $$('.print-btn').forEach(btn => btn.addEventListener('click', printSticker));
+
+// Ctrl+Enter prints on every page; runs in the capture phase so field-level Enter handlers don't also fire
+window.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return;
+  if (document.querySelector('dialog[open]')) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (e.repeat) return;
+  if (page.kind === 'label' && !rxResults.hidden) pickRxResult();
+  printSticker();
+}, true);
 
 // ---------- Help ----------
 const helpDialog = $('#helpDialog');
@@ -1439,7 +1545,10 @@ let suppressSave = false;
 const fmtDateTime = ts => new Date(ts).toLocaleString('th-TH', {
   day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit'
 });
-const setSaveStatus = (msg, p = page) => { $('.save-status', p.el).textContent = msg; };
+const setSaveStatus = (msg, p = page) => {
+  const el = $('.save-status', p.el);
+  if (el) el.textContent = msg;
+};
 
 function scheduleSave(){
   if (suppressSave) return;
@@ -1784,6 +1893,197 @@ function updatePN(){ $('#pnOutput').value = generatePN(); scheduleSave(); }
   $('#page-note').addEventListener(ev, updatePN);
 });
 
+// ---------- Rx label (ฉลากยา) ----------
+// DRUG_LABELS rows come from drug_labels.js: [name, thai, group, text]
+const rxName = $('#rxName'), rxThai = $('#rxThai'), rxText = $('#rxText');
+const rxResults = $('#rxResults'), rxPreview = $('#rxPreview'), rxWarn = $('#rxWarn');
+const RX_LIST = typeof DRUG_LABELS !== 'undefined' ? DRUG_LABELS : [];
+let rxMatches = [], rxActive = -1;
+
+$('#rxCount').textContent = RX_LIST.length
+  ? `มีคำแนะนำยา ${RX_LIST.length} รายการ · พิมพ์ชื่อที่ไม่มีในรายการแล้วเขียนคำแนะนำเองได้`
+  : 'โหลดรายการยาไม่ได้ (ไม่พบไฟล์ drug_labels.js) · พิมพ์ชื่อยาและคำแนะนำเองได้';
+
+// ignore case, spaces and the dashes/brackets in Thai readings, so "พารา" finds "(พา-รา-เซ-ตา-มอล)"
+const rxNorm = s => String(s || '').toLowerCase().replace(/[\s\-().,+\/]/g, '');
+
+function searchRx(query){
+  const q = rxNorm(query);
+  if (!q) return [];
+  const hits = [];
+  RX_LIST.forEach((d, i) => {
+    const name = rxNorm(d[0]);
+    const rank = name.startsWith(q) ? 0 : name.includes(q) ? 1
+      : rxNorm(d[1]).includes(q) ? 2 : rxNorm(d[2]).includes(q) ? 3 : -1;
+    if (rank >= 0) hits.push([rank, i]);
+  });
+  return hits.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 8).map(h => RX_LIST[h[1]]);
+}
+
+function showRxResults(){
+  rxMatches = searchRx(rxName.value);
+  rxActive = -1;
+  rxResults.innerHTML = '';
+  if (!rxName.value.trim()){
+    rxResults.hidden = true;
+    rxName.setAttribute('aria-expanded', 'false');
+    return;
+  }
+  if (!rxMatches.length){
+    const empty = document.createElement('div');
+    empty.className = 'cell rx-empty';
+    empty.textContent = 'ไม่พบในรายการ พิมพ์คำแนะนำเองได้ในช่องด้านล่าง';
+    rxResults.appendChild(empty);
+  }
+  rxMatches.forEach((d, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cell rx-item';
+    btn.setAttribute('role', 'option');
+    btn.tabIndex = -1;
+    const name = document.createElement('span');
+    name.className = 'rx-item-name';
+    name.textContent = d[0];
+    const sub = document.createElement('span');
+    sub.className = 'rx-item-sub';
+    sub.textContent = [d[1], d[2]].filter(Boolean).join(' · ');
+    btn.append(name, sub);
+    btn.addEventListener('mousedown', e => e.preventDefault()); // keep focus in the search box
+    btn.addEventListener('click', () => pickRx(i));
+    rxResults.appendChild(btn);
+  });
+  rxResults.hidden = false;
+  rxName.setAttribute('aria-expanded', 'true');
+}
+
+function hideRxResults(){
+  rxResults.hidden = true;
+  rxName.setAttribute('aria-expanded', 'false');
+}
+
+function highlightRx(){
+  $$('.rx-item', rxResults).forEach((b, i) => b.classList.toggle('active', i === rxActive));
+  const active = $$('.rx-item', rxResults)[rxActive];
+  if (active) active.scrollIntoView({ block: 'nearest' });
+}
+
+function pickRx(i){
+  const d = rxMatches[i];
+  if (!d) return false;
+  rxName.value = d[0];
+  rxThai.value = d[1];
+  rxText.value = d[3];
+  hideRxResults();
+  renderLabelPreview();
+  return true;
+}
+
+// highlighted result, or the first one
+function pickRxResult(){
+  return pickRx(rxActive >= 0 ? rxActive : 0);
+}
+
+rxName.addEventListener('input', () => { showRxResults(); renderLabelPreview(); });
+rxName.addEventListener('blur', hideRxResults);
+rxName.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey) return;
+  if (rxResults.hidden){
+    if (e.key === 'ArrowDown' && rxName.value.trim()){ e.preventDefault(); showRxResults(); }
+    return;
+  }
+  const n = rxMatches.length;
+  if (e.key === 'ArrowDown' && n){
+    e.preventDefault();
+    rxActive = (rxActive + 1) % n;
+    highlightRx();
+  } else if (e.key === 'ArrowUp' && n){
+    e.preventDefault();
+    rxActive = rxActive <= 0 ? n - 1 : rxActive - 1;
+    highlightRx();
+  } else if (e.key === 'Enter'){
+    e.preventDefault();
+    if (pickRxResult()){
+      rxText.focus();
+      rxText.setSelectionRange(rxText.value.length, rxText.value.length);
+    } else {
+      hideRxResults();
+      rxText.focus();
+    }
+  } else if (e.key === 'Escape'){
+    hideRxResults();
+  }
+});
+[rxThai, rxText].forEach(el => el.addEventListener('input', renderLabelPreview));
+
+$('#rxClear').addEventListener('click', () => {
+  rxName.value = rxThai.value = rxText.value = '';
+  hideRxResults();
+  renderLabelPreview();
+  rxName.focus();
+});
+
+// "/" jumps to the search box when not typing in a field
+document.addEventListener('keydown', e => {
+  if (page.kind !== 'label' || e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = document.activeElement;
+  if (t && (t.matches('input, textarea, select') || t.isContentEditable)) return;
+  if (document.querySelector('dialog[open]')) return;
+  e.preventDefault();
+  rxName.focus();
+  rxName.select();
+});
+
+const labelKey = () => JSON.stringify([rxName.value, rxThai.value, rxText.value]);
+
+function makeLabel(){
+  const node = stickerTpl.content.firstElementChild.cloneNode(true);
+  node.classList.add('rx');
+  const head = document.createElement('div');
+  head.className = 'rx-head';
+  const name = document.createElement('div');
+  name.className = 'rx-name';
+  name.textContent = rxName.value.trim() || 'ชื่อยา';
+  const thai = document.createElement('div');
+  thai.className = 'rx-thai';
+  thai.textContent = rxThai.value.trim();
+  head.append(name, thai);
+  node.insertBefore(head, node.firstChild);
+  $('.sticker-body', node).textContent = rxText.value.replace(/\s+$/, '');
+  return node;
+}
+
+// shrinks the name and the instructions until they fit; node must be laid out (not display:none)
+const RX_NAME_PT = [16, 10], RX_BODY_PT = [12, 8];
+function fitLabel(node){
+  const name = $('.rx-name', node), body = $('.sticker-body', node);
+  let pt = RX_NAME_PT[0];
+  name.style.fontSize = pt + 'pt';
+  while (name.scrollWidth > name.clientWidth && pt > RX_NAME_PT[1]){ pt -= 0.5; name.style.fontSize = pt + 'pt'; }
+  pt = RX_BODY_PT[0];
+  body.style.fontSize = pt + 'pt';
+  while (body.scrollHeight > body.clientHeight && pt > RX_BODY_PT[1]){ pt -= 0.5; body.style.fontSize = pt + 'pt'; }
+  return { nameFits: name.scrollWidth <= name.clientWidth, bodyFits: body.scrollHeight <= body.clientHeight };
+}
+
+function renderLabelPreview(){
+  if (PAGES.label.el.hidden) return; // can't measure a hidden page; redrawn when the page opens
+  const node = makeLabel();
+  rxPreview.replaceChildren(node);
+  const fit = fitLabel(node);
+  rxWarn.textContent = [
+    fit.nameFits ? '' : 'ชื่อยายาวเกินความกว้างฉลาก ส่วนท้ายจะถูกตัด',
+    fit.bodyFits ? '' : `คำแนะนำยาวเกินฉลาก แม้ย่อตัวอักษรเหลือ ${RX_BODY_PT[1]}pt แล้ว กรุณาตัดข้อความให้สั้นลง`
+  ].filter(Boolean).join(' · ');
+}
+
+function buildLabelSticker(){
+  printArea.innerHTML = '';
+  const node = makeLabel();
+  printArea.appendChild(node);
+  fitLabel(node);
+  printArea.dataset.text = labelKey();
+}
+
 // ---------- Pages (sidebar menu) ----------
 const firstLine = t => (t || '').trim().split('\n')[0];
 const PAGES = {
@@ -1815,6 +2115,11 @@ const PAGES = {
       const f = rec.state.fields || {};
       return { title: firstLine(f.pnTopic) || "Pharmacist's note", meta: '', detail: firstLine(f.pnS) || firstLine(f.pnA) };
     }
+  },
+  // quick labels are not saved: nothing about the patient is on them
+  label: {
+    kind: 'label', el: $('#page-label'), out: null, draft: { id: null, createdAt: null },
+    read: () => ({}), hasContent: () => false, apply: () => {}, reset: () => {}, summary: () => ({ title: '' })
   }
 };
 let page = PAGES.mr;
@@ -1825,6 +2130,10 @@ function showPage(){
   page = PAGES[id];
   Object.values(PAGES).forEach(p => { p.el.hidden = p !== page; });
   $$('.sidebar a').forEach(a => a.classList.toggle('active', a.hash === '#' + id));
+  if (page.kind === 'label'){
+    renderLabelPreview();
+    rxName.focus();
+  }
 }
 window.addEventListener('hashchange', showPage);
 
@@ -1838,6 +2147,7 @@ resetForm();
 PAGES.adr.reset();
 PAGES.note.reset();
 showPage();
+document.fonts.ready.then(renderLabelPreview); // re-measure once Kanit has loaded
 purgeOldRecords().catch(err => console.error(err));
 </script>
 </body>
