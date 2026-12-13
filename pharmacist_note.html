@@ -82,7 +82,7 @@
   .field{flex:1; min-width:160px; display:flex; flex-direction:column; gap:6px;}
   .field > label{font-size:13px; line-height:18px; color:var(--label-2); padding-left:4px;}
   .row-end{align-self:flex-end; margin-bottom:7px;}
-  input[type=text], input[type=date], input[type=time], textarea, select{
+  input[type=text], input[type=number], input[type=date], input[type=time], textarea, select{
     width:100%; padding:10px 12px; border:0; border-radius:12px; background:var(--fill-3);
     font:500 17px/22px var(--font); color:var(--label); caret-color:var(--blue);
     outline:none; transition:background .15s, box-shadow .15s;
@@ -285,6 +285,35 @@
   .rx-warn{font-size:13px; line-height:18px; color:var(--red); text-align:center;}
   .rx-warn:empty{display:none;}
 
+  /* Insulin supply planner */
+  .ins-doses .field{min-width:120px;}
+  .ins-num{font-variant-numeric:tabular-nums;}
+  .ins-total{font-weight:600;}
+  .ins-error{color:var(--red); font-size:15px;}
+  .ins-count{display:flex; align-items:baseline; gap:8px; padding-top:16px; padding-bottom:16px;}
+  .ins-count b{font-size:56px; line-height:1; font-weight:700; font-variant-numeric:tabular-nums;}
+  .ins-count span{font-size:17px; color:var(--label-2);}
+  .ins-waste{color:var(--red);}
+  .ins-track{display:flex; height:28px; border-radius:8px; overflow:hidden; background:var(--fill-3);}
+  .ins-seg{
+    display:flex; align-items:center; justify-content:center; min-width:2px;
+    background:var(--blue); color:#fff; font-size:13px; font-weight:600;
+  }
+  .ins-seg + .ins-seg{border-left:2px solid #fff;}
+  .ins-seg.waste{background:var(--red);}
+  .ins-track-ends{display:flex; justify-content:space-between; margin-top:6px; font-size:13px; line-height:18px; color:var(--label-2);}
+  .ins-legend{display:flex; gap:16px; flex-wrap:wrap; margin-top:10px; font-size:13px; line-height:18px; color:var(--label-2);}
+  .ins-legend i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px; background:var(--blue);}
+  .ins-legend i.waste{background:var(--red);}
+  .ins-table-scroll{overflow-x:auto;}
+  .ins-table{width:100%; min-width:560px; border-collapse:collapse; font-size:15px; line-height:20px;}
+  .ins-table th{text-align:left; font-size:13px; font-weight:500; color:var(--label-2); padding:10px 16px 8px;}
+  .ins-table td{padding:10px 16px; border-top:1px solid var(--separator); vertical-align:top;}
+  .ins-table td.ins-num{text-align:right;}
+  .ins-table th.ins-num{text-align:right;}
+  .ins-table .ins-waste{font-weight:600;}
+  .ins-empty{color:var(--label-2);}
+
   /* sidebar menu (becomes a tab bar on narrow screens) */
   body{padding-left:248px;}
   .sidebar{
@@ -327,6 +356,7 @@
   <a href="#adr">ADR / แพ้ยา</a>
   <a href="#note">Pharmacist's note</a>
   <a href="#label">ฉลากยา (Rx Label)</a>
+  <a href="#insulin">แผนจ่ายอินซูลิน</a>
 </nav>
 
 <div class="wrap">
@@ -660,6 +690,77 @@
       </div>
     </div></div>
     <div class="group-footer">ปุ่มลัด: <code>/</code> ไปช่องค้นหา · <code>↑</code> <code>↓</code> เลื่อนรายการ · <code>Enter</code> เลือกยา</div>
+  </section>
+</div>
+
+<!-- ================= Insulin supply planner ================= -->
+<div class="page" id="page-insulin" hidden>
+  <div class="page-head">
+    <div>
+      <h1>แผนจ่ายอินซูลิน</h1>
+      <div class="sub">คำนวณจำนวนขวดอินซูลินที่ต้องจ่ายถึงวันนัดครั้งถัดไป โดยคิดทั้ง 1 ขวด = 1,000 ยูนิต (U-100, 10 มล.) และต้องทิ้งขวดที่เปิดแล้วเมื่อครบ 28 วัน</div>
+    </div>
+  </div>
+
+  <section class="section sec-info">
+    <h2 class="section-title"><span class="step">1</span>ขนาดยาและวันนัด</h2>
+    <div class="card">
+      <div class="cell">
+        <div class="row ins-doses">
+          <div class="field"><label for="insBreakfast">มื้อเช้า (ยูนิต)</label><input type="number" id="insBreakfast" class="ins-dose" min="0" step="1" inputmode="numeric" placeholder="0"></div>
+          <div class="field"><label for="insLunch">มื้อกลางวัน (ยูนิต)</label><input type="number" id="insLunch" class="ins-dose" min="0" step="1" inputmode="numeric" placeholder="0"></div>
+          <div class="field"><label for="insDinner">มื้อเย็น (ยูนิต)</label><input type="number" id="insDinner" class="ins-dose" min="0" step="1" inputmode="numeric" placeholder="0"></div>
+          <div class="field"><label for="insBedtime">ก่อนนอน (ยูนิต)</label><input type="number" id="insBedtime" class="ins-dose" min="0" step="1" inputmode="numeric" placeholder="0"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="insToday">วันนี้</label><input type="date" id="insToday"></div>
+          <div class="field"><label for="insAppt">วันนัดครั้งถัดไป</label><input type="date" id="insAppt"></div>
+        </div>
+      </div>
+      <div class="cell list-row">
+        <span class="cell-title">รวมต่อวัน</span>
+        <span class="ins-total ins-num" id="insDaily">0 ยูนิต/วัน</span>
+      </div>
+      <div class="cell ins-error" id="insError" hidden>วันนัดต้องไม่อยู่ก่อนวันนี้</div>
+      <button class="cell row-btn" id="insReset" type="button">ล้างค่า</button>
+    </div>
+  </section>
+
+  <section class="section sec-output">
+    <h2 class="section-title"><span class="step">2</span>จำนวนขวดที่ต้องจ่าย</h2>
+    <div class="card">
+      <div class="cell ins-count"><b id="insVials">0</b><span>ขวด</span></div>
+      <div class="cell list-row"><span class="cell-title">วันที่ครอบคลุม (รวมวันนี้และวันนัด)</span><span class="ins-num" id="insDays">0</span></div>
+      <div class="cell list-row"><span class="cell-title">ยูนิตที่ต้องใช้</span><span class="ins-num" id="insUnits">0</span></div>
+      <div class="cell list-row"><span class="cell-title">ยูนิตที่ต้องทิ้งเมื่อครบ 28 วัน</span><span class="ins-num" id="insWaste">0</span></div>
+      <div class="cell" id="insTimeline" hidden>
+        <div class="ins-track" id="insTrack" role="img" aria-label="ช่วงการใช้แต่ละขวดตั้งแต่วันนี้ถึงวันนัด"></div>
+        <div class="ins-track-ends"><span>วันนี้</span><span>วันนัด</span></div>
+        <div class="ins-legend"><span><i></i>ใช้จนหมดขวด หรือถึงวันนัด</span><span><i class="waste"></i>ทิ้งเมื่อครบ 28 วันทั้งที่ยังมียาเหลือ</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section sec-source">
+    <h2 class="section-title"><span class="step">3</span>รายละเอียดแต่ละขวด</h2>
+    <div class="card ins-table-scroll">
+      <table class="ins-table">
+        <thead><tr><th>ขวด</th><th>เปิดใช้</th><th>ใช้ถึง</th><th class="ins-num">วัน</th><th class="ins-num">ยูนิตที่ใช้</th><th>หยุดใช้เพราะ</th></tr></thead>
+        <tbody id="insTable"></tbody>
+      </table>
+    </div>
+    <div class="group-footer">เปิดขวดใหม่ในวันที่ขวดเดิมหมดหรือครบ 28 วัน ถ้ายาหมดกลางวัน ส่วนที่ขาดของวันนั้นดึงจากขวดใหม่ ยาที่เหลือในขวดสุดท้ายไม่นับว่าทิ้ง เพราะอาจยังใช้ต่อหลังวันนัดได้ ระยะ 28 วันเป็นค่าทั่วไป ตรวจสอบ in-use stability บนฉลากอินซูลินแต่ละชนิด บางชนิดสั้นกว่านี้</div>
+  </section>
+
+  <section class="section sec-output">
+    <h2 class="section-title">ข้อความสำหรับคัดลอก</h2>
+    <div class="card"><div class="cell">
+      <textarea class="output" id="insOutput" readonly></textarea>
+      <div class="toolbar">
+        <button class="btn btn-accent btn-lg copy-btn" type="button">คัดลอกข้อความ</button>
+        <button class="btn btn-lg print-btn" type="button">พิมพ์สติกเกอร์ (80×60 มม.) · Ctrl+Enter</button>
+      </div>
+    </div></div>
   </section>
 </div>
 
@@ -2084,6 +2185,160 @@ function buildLabelSticker(){
   printArea.dataset.text = labelKey();
 }
 
+// ---------- Insulin supply planner ----------
+// moved from the insulin-planner repo; computeInsulinPlan is the same algorithm
+const INS_VIAL_UNITS = 1000;   // U-100, 10 ml
+const INS_SHELF_DAYS = 28;     // discard an opened vial after 28 days
+const INS_MEALS = [['insBreakfast', 'เช้า'], ['insLunch', 'กลางวัน'], ['insDinner', 'เย็น'], ['insBedtime', 'ก่อนนอน']];
+const DAY_MS = 86400000;
+
+// day by day: a vial is used until it runs dry or turns 28 days old; a dose that
+// runs a vial dry mid-day is finished from a newly opened vial the same day
+function computeInsulinPlan(dailyUnits, daysTotal){
+  const raw = [];
+  let cur = null;
+  for (let day = 0; day < daysTotal; day++){
+    let need = dailyUnits;
+    while (need > 0){
+      if (cur === null){
+        cur = { openDay: day, closeDay: day, unitsUsed: 0 };
+        raw.push(cur);
+      }
+      if (day - cur.openDay >= INS_SHELF_DAYS){
+        cur.wasted = INS_VIAL_UNITS - cur.unitsUsed;
+        cur.reason = 'expiry';
+        cur = null;
+        continue;
+      }
+      const take = Math.min(need, INS_VIAL_UNITS - cur.unitsUsed);
+      cur.unitsUsed += take;
+      need -= take;
+      cur.closeDay = day;
+      if (cur.unitsUsed >= INS_VIAL_UNITS){
+        cur.wasted = 0;
+        cur.reason = 'volume';
+        cur = null;
+      }
+    }
+  }
+  if (cur){
+    cur.wasted = 0;
+    cur.reason = 'appointment';
+  }
+  const vials = raw.map(v => ({
+    startDay: v.openDay,
+    daysUsed: v.closeDay - v.openDay + 1,
+    unitsUsed: v.unitsUsed,
+    wasted: v.wasted || 0,
+    reason: v.reason
+  }));
+  return { vials, totalWaste: vials.reduce((s, v) => s + v.wasted, 0) };
+}
+
+// date inputs as UTC day numbers, so day counts are not thrown off by time zones
+const isoToUTC = iso => {
+  if (!iso) return NaN;
+  const [y, m, d] = iso.split('-').map(Number);
+  return Date.UTC(y, m - 1, d);
+};
+const utcToISO = ms => new Date(ms).toISOString().slice(0, 10);
+const fmtInt = n => n.toLocaleString('th-TH');
+const fmtThaiDate = ms => new Intl.DateTimeFormat('th-TH-u-ca-buddhist', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' }).format(new Date(ms));
+const insReason = v => v.reason === 'expiry' ? `ครบ 28 วัน ทิ้ง ${fmtInt(v.wasted)} ยูนิต`
+  : v.reason === 'volume' ? 'ยาหมดขวด' : 'ใช้ต่อถึงวันนัด';
+
+function readInsulin(){
+  const doses = INS_MEALS.map(([id, label]) => ({ label, units: Math.max(0, Number($('#' + id).value) || 0) }));
+  const t0 = isoToUTC($('#insToday').value), t1 = isoToUTC($('#insAppt').value);
+  return {
+    doses, t0, t1,
+    daily: doses.reduce((s, d) => s + d.units, 0),
+    valid: Number.isFinite(t0) && Number.isFinite(t1) && t1 >= t0,
+    daysTotal: Math.round((t1 - t0) / DAY_MS) + 1 // today and the appointment day both count
+  };
+}
+
+function generateInsulin(s, plan){
+  const lines = [`Pharmacist's note: Insulin supply (${PHARMACIST_NAME}) ${toThaiShort($('#insToday').value) || '-'}`];
+  if (!s.valid) return lines.concat('- วันนัดต้องไม่อยู่ก่อนวันนี้').join('\n');
+  const given = s.doses.filter(d => d.units).map(d => `${d.label} ${d.units}`);
+  lines.push(`- ขนาดยา ${given.length ? given.join(', ') + ' = ' : ''}${fmtInt(s.daily)} ยูนิต/วัน`);
+  lines.push(`- ถึงวันนัด ${toThaiShort(utcToISO(s.t1))} รวม ${fmtInt(s.daysTotal)} วัน ใช้ ${fmtInt(s.daily * s.daysTotal)} ยูนิต`);
+  if (!plan) return lines.concat('- ไม่ได้สั่งอินซูลิน ไม่ต้องจ่ายยา').join('\n');
+  lines.push(`- จ่าย ${fmtInt(plan.vials.length)} ขวด (1 ขวด = 1,000 ยูนิต)`
+    + (plan.totalWaste ? ` ทิ้งเมื่อครบ 28 วันรวม ${fmtInt(plan.totalWaste)} ยูนิต` : ''));
+  plan.vials.forEach((v, i) => {
+    const open = toThaiShort(utcToISO(s.t0 + v.startDay * DAY_MS));
+    const end = toThaiShort(utcToISO(s.t0 + (v.startDay + v.daysUsed - 1) * DAY_MS));
+    lines.push(`   ${i + 1}. เปิด ${open} ถึง ${end} (${v.daysUsed} วัน) ${insReason(v)}`);
+  });
+  return lines.join('\n');
+}
+
+function renderInsulin(){
+  const s = readInsulin();
+  $('#insDaily').textContent = `${fmtInt(s.daily)} ยูนิต/วัน`;
+  $('#insError').hidden = s.valid;
+  const plan = s.valid && s.daily > 0 ? computeInsulinPlan(s.daily, s.daysTotal) : null;
+
+  $('#insVials').textContent = s.valid ? fmtInt(plan ? plan.vials.length : 0) : '–';
+  $('#insDays').textContent = s.valid ? fmtInt(s.daysTotal) : '–';
+  $('#insUnits').textContent = s.valid ? fmtInt(s.daily * s.daysTotal) : '–';
+  $('#insWaste').textContent = s.valid ? fmtInt(plan ? plan.totalWaste : 0) : '–';
+  $('#insWaste').classList.toggle('ins-waste', !!(plan && plan.totalWaste));
+
+  const track = $('#insTrack'), body = $('#insTable');
+  track.innerHTML = '';
+  body.innerHTML = '';
+  $('#insTimeline').hidden = !plan;
+  if (plan){
+    plan.vials.forEach((v, i) => {
+      const seg = document.createElement('div');
+      seg.className = 'ins-seg' + (v.wasted ? ' waste' : '');
+      seg.style.flex = `${v.daysUsed} 1 0`;
+      seg.title = `ขวดที่ ${i + 1}: ${v.daysUsed} วัน, ${insReason(v)}`;
+      if (v.daysUsed / s.daysTotal > 0.04) seg.textContent = i + 1;
+      track.appendChild(seg);
+
+      const tr = document.createElement('tr');
+      const cells = [
+        `ขวดที่ ${i + 1}`,
+        fmtThaiDate(s.t0 + v.startDay * DAY_MS),
+        fmtThaiDate(s.t0 + (v.startDay + v.daysUsed - 1) * DAY_MS),
+        fmtInt(v.daysUsed),
+        fmtInt(v.unitsUsed),
+        insReason(v)
+      ];
+      cells.forEach((text, c) => {
+        const td = document.createElement('td');
+        td.textContent = text;
+        if (c === 3 || c === 4) td.className = 'ins-num';
+        if (c === 5 && v.wasted) td.className = 'ins-waste';
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  } else {
+    const td = document.createElement('td');
+    td.colSpan = 6;
+    td.className = 'ins-empty';
+    td.textContent = !s.valid ? 'ตรวจสอบวันนัด' : 'ใส่ขนาดยาอย่างน้อย 1 มื้อ';
+    body.appendChild(document.createElement('tr')).appendChild(td);
+  }
+  $('#insOutput').value = generateInsulin(s, plan);
+}
+
+function resetInsulin(){
+  $$('.ins-dose').forEach(i => { i.value = ''; });
+  const today = isoToUTC(todayISO());
+  $('#insToday').value = utcToISO(today);
+  $('#insAppt').value = utcToISO(today + 60 * DAY_MS); // default appointment: 60 days out
+  renderInsulin();
+}
+
+$('#page-insulin').addEventListener('input', renderInsulin);
+$('#insReset').addEventListener('click', () => { resetInsulin(); $('#insBreakfast').focus(); });
+
 // ---------- Pages (sidebar menu) ----------
 const firstLine = t => (t || '').trim().split('\n')[0];
 const PAGES = {
@@ -2120,6 +2375,11 @@ const PAGES = {
   label: {
     kind: 'label', el: $('#page-label'), out: null, draft: { id: null, createdAt: null },
     read: () => ({}), hasContent: () => false, apply: () => {}, reset: () => {}, summary: () => ({ title: '' })
+  },
+  // a calculator, not a record: not saved either
+  insulin: {
+    kind: 'insulin', el: $('#page-insulin'), out: '#insOutput', draft: { id: null, createdAt: null },
+    read: () => ({}), hasContent: () => false, apply: () => {}, reset: resetInsulin, summary: () => ({ title: '' })
   }
 };
 let page = PAGES.mr;
@@ -2146,6 +2406,7 @@ aboutDialog.addEventListener('click', (e) => { if (e.target === aboutDialog) abo
 resetForm();
 PAGES.adr.reset();
 PAGES.note.reset();
+resetInsulin();
 showPage();
 document.fonts.ready.then(renderLabelPreview); // re-measure once Kanit has loaded
 purgeOldRecords().catch(err => console.error(err));
