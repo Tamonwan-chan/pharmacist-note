@@ -314,6 +314,21 @@
   .ins-table .ins-waste{font-weight:600;}
   .ins-empty{color:var(--label-2);}
 
+  /* HosXP downtime labels (same order as the ER cart label: patient, drug, directions, room + time) */
+  .sticker.dt .sticker-body{display:flex; flex-direction:column; white-space:normal; padding:2.5mm 3mm 4.5mm; font-size:10.5pt; line-height:1.25;}
+  .dt-top, .dt-drug, .dt-foot{display:flex; justify-content:space-between; gap:2mm;}
+  .dt-top, .dt-drug{font-weight:700;}
+  .dt-hn, .dt-qty{white-space:nowrap;}
+  .dt-sep{border-top:0.3mm dashed #000; margin:1.2mm 0 1mm;}
+  .dt-dir{margin-top:2.5mm; text-align:center; font-size:13pt; font-weight:700; line-height:1.3; white-space:pre-line;}
+  .dt-foot{margin-top:auto; padding-top:1mm; font-size:8pt;}
+  .dt-labels{display:flex; flex-wrap:wrap; justify-content:center; gap:16px; padding:20px 0;}
+  .dt-labels .sticker{flex:0 0 auto; border-radius:2mm; box-shadow:0 0 0 1px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.08);}
+  .dt-labels:empty::before{content:"ใส่ยาอย่างน้อย 1 รายการเพื่อดูตัวอย่างฉลาก"; color:var(--label-2); font-size:15px;}
+  .dt-row.invalid .dt-med{box-shadow:0 0 0 2px var(--red);}
+  .dt-row.invalid .preview{color:var(--red);}
+  .dt-codes{margin:0; padding:0 16px; list-style:none; font-size:13px; line-height:20px; color:var(--label-2);}
+
   /* sidebar menu (becomes a tab bar on narrow screens) */
   body{padding-left:248px;}
   .sidebar{
@@ -357,6 +372,7 @@
   <a href="#note">Pharmacist's note</a>
   <a href="#label">ฉลากยา (Rx Label)</a>
   <a href="#insulin">แผนจ่ายอินซูลิน</a>
+  <a href="#downtime">HosXP ใช้ไม่ได้</a>
 </nav>
 
 <div class="wrap">
@@ -764,6 +780,74 @@
   </section>
 </div>
 
+<!-- ================= HosXP downtime labels ================= -->
+<div class="page" id="page-downtime" hidden>
+  <div class="page-head">
+    <div>
+      <h1>จ่ายยาเมื่อ HosXP ใช้ไม่ได้</h1>
+      <div class="sub">พิมพ์ฉลากยาพร้อมชื่อผู้ป่วยและ HN ระหว่างที่ HosXP ล่ม ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ส่งไปที่ใด</div>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-sm saved-btn" type="button">รายการที่บันทึก</button>
+    </div>
+  </div>
+
+  <section class="section sec-info">
+    <h2 class="section-title"><span class="step">1</span>ผู้ป่วยและห้องจ่ายยา</h2>
+    <div class="card">
+      <div class="cell">
+        <div class="row">
+          <div class="field" style="max-width:200px;"><label for="dtHn">HN</label><input type="text" id="dtHn" autocomplete="off" placeholder="ระบุ HN"></div>
+          <div class="field" style="flex:2;"><label for="dtName">ชื่อ - สกุล</label><input type="text" id="dtName" autocomplete="off" placeholder="ระบุชื่อผู้ป่วย"></div>
+        </div>
+        <div class="row">
+          <div class="field" style="max-width:200px;"><label for="dtDate">วันที่</label><input type="date" id="dtDate"></div>
+          <div class="field" style="max-width:150px;"><label for="dtTime">เวลา</label><input type="time" id="dtTime"></div>
+          <div class="field"><label for="dtDept">ห้องจ่ายยา</label><input type="text" id="dtDept" list="dtDeptOptions"></div>
+        </div>
+      </div>
+      <button class="cell row-btn new-form-btn" type="button">เริ่มผู้ป่วยรายใหม่</button>
+    </div>
+  </section>
+
+  <section class="section sec-source">
+    <h2 class="section-title"><span class="step">2</span>รายการยา</h2>
+    <div class="card">
+      <div id="dtRows"></div>
+      <button class="cell row-btn" id="dtAddRow" type="button">+ เพิ่มรายการยา</button>
+    </div>
+    <ul class="dt-codes group-footer">
+      <li>รหัสวิธีใช้: <code>1*2pc</code> → รับประทานครั้งละ 1 เม็ด วันละ 2 ครั้ง หลังอาหารเช้า - เย็น · <code>ac</code> = ก่อนอาหาร · ใช้ได้ 1-4 ครั้ง</li>
+      <li><code>1*hs</code> ก่อนนอน · <code>1*prn</code> เมื่อมีอาการ · <code>0.5*hs</code> ครึ่งเม็ด · อินซูลิน <code>10-8</code> เช้า-เย็น, <code>10-0-8</code> เช้า-กลางวัน-เย็น, <code>10-0-8-6</code> เพิ่มก่อนนอน</li>
+      <li>พิมพ์อย่างอื่นได้อิสระ · Enter ในช่องชื่อยา = เลือกยาตัวแรกที่ตรง · Enter ในช่องจำนวน = แถวถัดไป</li>
+    </ul>
+  </section>
+
+  <section class="section sec-output">
+    <h2 class="section-title"><span class="step">3</span>ตัวอย่างฉลาก</h2>
+    <div class="card"><div class="cell">
+      <div class="dt-labels" id="dtLabels"></div>
+      <div class="rx-warn" id="dtWarn"></div>
+      <div class="toolbar">
+        <button class="btn btn-accent btn-lg print-btn" type="button">พิมพ์ฉลาก (80×60 มม.) · Ctrl+Enter</button>
+      </div>
+    </div></div>
+    <div class="group-footer">1 ยา = 1 ฉลาก ต้องมี HN และชื่อผู้ป่วยก่อนพิมพ์</div>
+  </section>
+
+  <section class="section sec-note">
+    <h2 class="section-title">ข้อความสำหรับคัดลอก</h2>
+    <div class="card"><div class="cell">
+      <textarea class="output" id="dtOutput" readonly></textarea>
+      <div class="toolbar">
+        <button class="btn btn-accent btn-lg copy-btn" type="button">คัดลอกข้อความ</button>
+        <div class="save-status"></div>
+      </div>
+    </div></div>
+    <div class="group-footer">ใช้บันทึกย้อนหลังใน HosXP เมื่อระบบกลับมา · บันทึกอัตโนมัติในเบราว์เซอร์นี้ ลบเองเมื่อไม่ได้แก้ไขเกิน 30 วัน</div>
+  </section>
+</div>
+
 <footer class="pl-credit">
   Designed &amp; Developed by ภญ.ธมลวรรณ จันทร์แก้ว · © 2569 ·
   <button type="button" id="pl-about-open">เกี่ยวกับโปรแกรม</button>
@@ -963,6 +1047,49 @@
 </template>
 
 <datalist id="drugListOptions"></datalist>
+
+<template id="dtRowTpl">
+  <div class="dt-row cell">
+    <div class="med-row-head">
+      <span class="med-index"></span>
+      <button class="btn btn-sm btn-danger dt-remove" type="button">ลบ</button>
+    </div>
+    <div class="row">
+      <div class="field" style="flex:2; min-width:220px;">
+        <label>ชื่อยา (เลือกจากรายการ)</label>
+        <input type="text" class="dt-med" list="drugListOptions" placeholder="เริ่มพิมพ์ชื่อยา...">
+      </div>
+      <div class="field" style="min-width:180px;">
+        <label>วิธีใช้ (รหัส หรือพิมพ์เอง)</label>
+        <input type="text" class="dt-reg" placeholder="1*2pc, 1*hs, 10-0-8">
+      </div>
+      <div class="field" style="max-width:110px; min-width:90px;">
+        <label>หน่วยต่อครั้ง</label>
+        <input type="text" class="dt-unit" list="dtUnitOptions" placeholder="เม็ด">
+      </div>
+      <div class="field" style="max-width:110px; min-width:90px;">
+        <label>จำนวนจ่าย</label>
+        <input type="text" class="dt-qty" placeholder="30">
+      </div>
+    </div>
+    <div class="preview"></div>
+  </div>
+</template>
+
+<datalist id="dtDeptOptions">
+  <option value="ห้องยาผู้ป่วยนอก">
+  <option value="ห้องยาผู้ป่วยใน">
+  <option value="ห้องยาฉุกเฉิน">
+</datalist>
+
+<datalist id="dtUnitOptions">
+  <option value="เม็ด">
+  <option value="แคปซูล">
+  <option value="ซอง">
+  <option value="ช้อนชา">
+  <option value="ช้อนโต๊ะ">
+  <option value="มล.">
+</datalist>
 
 <script src="drug_labels.js"></script>
 
@@ -1439,6 +1566,7 @@ const stickerKey = () => page.kind === 'label' ? labelKey() : $(page.out).value;
 // fills stickers line by line; a line that does not fit starts the next sticker
 function buildStickers(){
   if (page.kind === 'label') return buildLabelSticker();
+  if (page.kind === 'downtime') return buildDowntimeStickers();
   const text = $(page.out).value;
   printArea.innerHTML = '';
   let body;
@@ -1489,6 +1617,10 @@ async function printSticker(){
     showFlash('กรุณาเลือกยาก่อนพิมพ์');
     rxName.focus();
     return;
+  }
+  if (page.kind === 'downtime'){
+    const err = downtimeError();
+    if (err){ showFlash(err); return; }
   }
   printing = true;
   try{
@@ -2339,6 +2471,257 @@ function resetInsulin(){
 $('#page-insulin').addEventListener('input', renderInsulin);
 $('#insReset').addEventListener('click', () => { resetInsulin(); $('#insBreakfast').focus(); });
 
+// ---------- HosXP downtime labels ----------
+// patient name + HN + drugs from DRUG_LIST; saved only in this browser's IndexedDB like the other pages
+const DRUG_SET = new Set(DRUG_LIST);
+const DRUG_FORMS = ['Vial/Amp', 'เม็ด', 'ขวด', 'หลอด', 'ซอง', 'แคปซูล', 'อัน', 'กระปุก', 'ถุง', 'ลูก'];
+// dose unit filled in when a drug is picked (the user can change it, e.g. ขวด syrup → ช้อนชา)
+const DOSE_UNIT_BY_FORM = { 'เม็ด': 'เม็ด', 'แคปซูล': 'แคปซูล', 'ซอง': 'ซอง', 'ขวด': 'ช้อนชา' };
+const dtRows = $('#dtRows'), dtRowTpl = $('#dtRowTpl');
+const DT_FIELDS = ['dtHn', 'dtName', 'dtDate', 'dtTime', 'dtDept'];
+
+// "Amlodipine 5 mg. เม็ด" -> { name: "Amlodipine 5 mg.", form: "เม็ด" }
+function splitDrugForm(s){
+  const i = s.lastIndexOf(' ');
+  const last = s.slice(i + 1);
+  return i > 0 && DRUG_FORMS.includes(last) ? { name: s.slice(0, i).trim(), form: last } : { name: s, form: '' };
+}
+
+function doseText(d, unit){
+  const n = Number(d), u = unit || 'เม็ด';
+  if (n === 0.5) return `ครึ่ง${u}`;
+  if (n === 0.25) return `1/4 ${u}`;
+  if (n % 1 === 0.5) return `${Math.floor(n)} ${u}ครึ่ง`;
+  return `${d} ${u}`;
+}
+
+const DT_MEALS = { 1: 'เช้า', 2: 'เช้า - เย็น', 3: 'เช้า - กลางวัน - เย็น', 4: 'เช้า - กลางวัน - เย็น และก่อนนอน' };
+const DT_INSULIN_TIMES = {
+  2: ['ก่อนอาหารเช้า', 'ก่อนอาหารเย็น'],
+  3: ['ก่อนอาหารเช้า', 'ก่อนอาหารกลางวัน', 'ก่อนอาหารเย็น'],
+  4: ['ก่อนอาหารเช้า', 'ก่อนอาหารกลางวัน', 'ก่อนอาหารเย็น', 'ก่อนนอน']
+};
+
+// direction code -> Thai label text; anything else is used as typed
+function expandDirection(raw, unit){
+  const s = (raw || '').trim();
+  let m;
+  if ((m = s.match(/^(\d+(?:\.\d+)?)\s*\*\s*([1-4])\s*(ac|pc)\b\s*(.*)$/i))){
+    const when = m[3].toLowerCase() === 'ac' ? 'ก่อนอาหาร' : 'หลังอาหาร';
+    return `รับประทานครั้งละ ${doseText(m[1], unit)} วันละ ${m[2]} ครั้ง ${when}${DT_MEALS[m[2]]}${m[4] ? ' ' + m[4] : ''}`;
+  }
+  if ((m = s.match(/^(\d+(?:\.\d+)?)\s*\*\s*hs\b\s*(.*)$/i))){
+    return `รับประทานครั้งละ ${doseText(m[1], unit)} วันละ 1 ครั้ง ก่อนนอน${m[2] ? ' ' + m[2] : ''}`;
+  }
+  if ((m = s.match(/^(\d+(?:\.\d+)?)\s*\*\s*prn\b\s*(.*)$/i))){
+    return `รับประทานครั้งละ ${doseText(m[1], unit)} เมื่อมีอาการ${m[2] ? ' ' + m[2] : ''}`;
+  }
+  if ((m = s.match(/^\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?){1,3}$/))){
+    const parts = s.split('-');
+    const lines = parts.map((u, i) => Number(u) ? `${DT_INSULIN_TIMES[parts.length][i]} ${u} ยูนิต` : '').filter(Boolean);
+    return ['ฉีดใต้ผิวหนัง'].concat(lines).join('\n');
+  }
+  return s;
+}
+
+const dtVal = id => $('#' + id).value.trim();
+const nowHHMM = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+function dtStamp(){
+  const iso = dtVal('dtDate'), time = dtVal('dtTime');
+  let date = '';
+  if (iso){
+    const [y, m, d] = iso.split('-').map(Number);
+    date = `${d} ${TH_MONTHS[m - 1]} ${String(y + 543).slice(-2)}`;
+  }
+  return [date, time && `${time} น.`].filter(Boolean).join(' ');
+}
+
+function readDtRow(row){
+  return {
+    drug: $('.dt-med', row).value.trim(),
+    reg: $('.dt-reg', row).value.trim(),
+    unit: $('.dt-unit', row).value.trim(),
+    qty: $('.dt-qty', row).value.trim()
+  };
+}
+
+// rows with a drug from the list, ready for a label
+function dtLabelRows(){
+  return $$('.dt-row', dtRows).map(readDtRow).filter(r => DRUG_SET.has(r.drug)).map(r => {
+    const { name, form } = splitDrugForm(r.drug);
+    // a bare number gets the pack form, e.g. "30" -> "30 เม็ด"
+    const qty = /^\d+(\.\d+)?$/.test(r.qty) && form && form !== 'Vial/Amp' ? `${r.qty} ${form}` : r.qty;
+    return { name, qty, dir: expandDirection(r.reg, r.unit) };
+  });
+}
+
+function addDtRow(data){
+  const node = dtRowTpl.content.firstElementChild.cloneNode(true);
+  const med = $('.dt-med', node), reg = $('.dt-reg', node), unit = $('.dt-unit', node), qty = $('.dt-qty', node);
+  if (data){
+    med.value = data.drug || '';
+    reg.value = data.reg || '';
+    unit.value = data.unit || '';
+    qty.value = data.qty || '';
+  }
+  const pickDrug = value => {
+    med.value = value;
+    // fill the dose unit unless the user typed their own
+    if (!unit.value.trim() || unit.dataset.auto === '1'){
+      unit.value = DOSE_UNIT_BY_FORM[splitDrugForm(value).form] || '';
+      unit.dataset.auto = '1';
+    }
+  };
+  med.addEventListener('input', () => { if (DRUG_SET.has(med.value)) pickDrug(med.value); updateDowntime(); });
+  med.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const v = med.value.trim();
+    if (v && !DRUG_SET.has(v)){
+      const match = findFirstDrugMatch(v);
+      if (match){ pickDrug(match); updateDowntime(); }
+    }
+    reg.focus();
+  });
+  unit.addEventListener('input', () => { unit.dataset.auto = ''; });
+  [reg, unit, qty].forEach(i => i.addEventListener('input', updateDowntime));
+  reg.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); qty.focus(); } });
+  qty.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (node === dtRows.lastElementChild) addDtRow();
+    $('.dt-med', node.nextElementSibling).focus();
+  });
+  $('.dt-remove', node).addEventListener('click', () => {
+    if (dtRows.children.length > 1) node.remove();
+    else [med, reg, unit, qty].forEach(i => { i.value = ''; });
+    updateDowntime();
+  });
+  dtRows.appendChild(node);
+  updateDowntime();
+  return node;
+}
+$('#dtAddRow').addEventListener('click', () => { $('.dt-med', addDtRow()).focus(); });
+
+function makeDtLabel(r){
+  const node = stickerTpl.content.firstElementChild.cloneNode(true);
+  node.classList.add('dt');
+  const el = (cls, text, tag = 'div') => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  const top = el('dt-top');
+  top.append(el('', `ชื่อ ${dtVal('dtName')}`, 'span'), el('dt-hn', `HN ${dtVal('dtHn')}`, 'span'));
+  const drug = el('dt-drug');
+  drug.append(el('', r.name, 'span'));
+  if (r.qty) drug.append(el('dt-qty', `# ${r.qty}`, 'span'));
+  const foot = el('dt-foot');
+  foot.append(el('', dtVal('dtDept'), 'span'), el('', dtStamp(), 'span'));
+  $('.sticker-body', node).replaceChildren(top, el('dt-sep'), drug, el('dt-dir', r.dir), foot);
+  return node;
+}
+
+// shrinks the directions until the label fits; node must be laid out
+function fitDtLabel(node){
+  const body = $('.sticker-body', node), dir = $('.dt-dir', node);
+  let pt = 13;
+  dir.style.fontSize = pt + 'pt';
+  while (body.scrollHeight > body.clientHeight && pt > 9){ pt -= 0.5; dir.style.fontSize = pt + 'pt'; }
+  return body.scrollHeight <= body.clientHeight;
+}
+
+function renderDtLabels(){
+  if (PAGES.downtime.el.hidden) return;
+  const box = $('#dtLabels');
+  box.replaceChildren(...dtLabelRows().map(makeDtLabel));
+  const tooLong = $$('.sticker', box).map(fitDtLabel).some(fits => !fits);
+  $('#dtWarn').textContent = tooLong ? 'วิธีใช้บางฉลากยาวเกิน แม้ย่อตัวอักษรเหลือ 9pt แล้ว กรุณาตัดข้อความให้สั้นลง' : '';
+}
+
+function buildDowntimeStickers(){
+  printArea.innerHTML = '';
+  dtLabelRows().forEach(r => {
+    const node = makeDtLabel(r);
+    printArea.appendChild(node);
+    fitDtLabel(node);
+  });
+  printArea.dataset.text = $('#dtOutput').value;
+}
+
+// reason the labels can't be printed yet, or ''
+function downtimeError(){
+  if (!dtVal('dtHn') || !dtVal('dtName')){
+    $('#' + (dtVal('dtHn') ? 'dtName' : 'dtHn')).focus();
+    return 'กรุณาใส่ HN และชื่อผู้ป่วยก่อนพิมพ์';
+  }
+  const bad = $$('.dt-row', dtRows).find(r => r.classList.contains('invalid'));
+  if (bad){
+    $('.dt-med', bad).focus();
+    return 'มียาที่ไม่อยู่ในรายการ กรุณาเลือกจากรายการ';
+  }
+  if (!dtLabelRows().length) return 'กรุณาเพิ่มยาอย่างน้อย 1 รายการ';
+  return '';
+}
+
+function generateDowntime(){
+  const lines = [`Pharmacist's note: HosXP downtime (${PHARMACIST_NAME}) ${[toThaiShort(dtVal('dtDate')), dtVal('dtTime')].filter(Boolean).join(' ') || '-'}${dtVal('dtDept') ? ' ' + dtVal('dtDept') : ''}`];
+  lines.push(`- HN ${dtVal('dtHn') || '-'} ชื่อ ${dtVal('dtName') || '-'}`);
+  const rows = dtLabelRows();
+  lines.push(`- จ่ายยา ${rows.length} รายการ`);
+  rows.forEach((r, i) => {
+    lines.push(`${i + 1}. ${r.name}${r.qty ? ' # ' + r.qty : ''}`);
+    if (r.dir) r.dir.split('\n').forEach(l => lines.push('   ' + l));
+  });
+  return lines.join('\n');
+}
+
+function updateDowntime(){
+  $$('.dt-row', dtRows).forEach((row, i) => {
+    $('.med-index', row).textContent = `#${i + 1}`;
+    const r = readDtRow(row);
+    const invalid = !!r.drug && !DRUG_SET.has(r.drug);
+    row.classList.toggle('invalid', invalid);
+    $('.preview', row).textContent = invalid
+      ? 'ไม่อยู่ในรายการยา กด Enter เพื่อเลือกยาที่ใกล้เคียง หรือเลือกจากรายการ'
+      : (r.reg ? '→ ' + expandDirection(r.reg, r.unit).replace(/\n/g, ' · ') : '');
+  });
+  $('#dtOutput').value = generateDowntime();
+  renderDtLabels();
+  scheduleSave();
+}
+
+DT_FIELDS.forEach(id => $('#' + id).addEventListener('input', updateDowntime));
+
+function readDowntime(){
+  const fields = {};
+  DT_FIELDS.forEach(id => { fields[id] = $('#' + id).value; });
+  return { fields, rows: $$('.dt-row', dtRows).map(readDtRow) };
+}
+
+function downtimeHasContent(s){
+  return !!(s.fields.dtHn.trim() || s.fields.dtName.trim()
+    || s.rows.some(r => r.drug || r.reg || r.qty));
+}
+
+function applyDowntime(s){
+  suppressSave = true;
+  try{
+    DT_FIELDS.forEach(id => { $('#' + id).value = (s.fields || {})[id] || ''; });
+    dtRows.innerHTML = '';
+    (s.rows && s.rows.length ? s.rows : [null]).forEach(r => addDtRow(r));
+    updateDowntime();
+  } finally {
+    suppressSave = false;
+  }
+}
+
+function resetDowntime(){
+  applyDowntime({ fields: { dtDate: todayISO(), dtTime: nowHHMM(), dtDept: 'ห้องยาผู้ป่วยนอก' }, rows: [] });
+}
+
 // ---------- Pages (sidebar menu) ----------
 const firstLine = t => (t || '').trim().split('\n')[0];
 const PAGES = {
@@ -2380,6 +2763,19 @@ const PAGES = {
   insulin: {
     kind: 'insulin', el: $('#page-insulin'), out: '#insOutput', draft: { id: null, createdAt: null },
     read: () => ({}), hasContent: () => false, apply: () => {}, reset: resetInsulin, summary: () => ({ title: '' })
+  },
+  downtime: {
+    kind: 'downtime', el: $('#page-downtime'), out: '#dtOutput', draft: { id: null, createdAt: null },
+    read: readDowntime, hasContent: downtimeHasContent, apply: applyDowntime, reset: resetDowntime,
+    summary: rec => {
+      const f = rec.state.fields || {};
+      const drugs = (rec.state.rows || []).map(r => r.drug && splitDrugForm(r.drug).name).filter(Boolean);
+      return {
+        title: [f.dtName, f.dtHn && `HN ${f.dtHn}`].filter(Boolean).join(' · ') || 'ไม่ระบุผู้ป่วย',
+        meta: `${drugs.length} รายการยา`,
+        detail: drugs.join(', ')
+      };
+    }
   }
 };
 let page = PAGES.mr;
@@ -2394,6 +2790,7 @@ function showPage(){
     renderLabelPreview();
     rxName.focus();
   }
+  if (page.kind === 'downtime') renderDtLabels();
 }
 window.addEventListener('hashchange', showPage);
 
@@ -2407,8 +2804,14 @@ resetForm();
 PAGES.adr.reset();
 PAGES.note.reset();
 resetInsulin();
+resetDowntime();
 showPage();
-document.fonts.ready.then(renderLabelPreview); // re-measure once Kanit has loaded
+document.fonts.ready.then(() => { renderLabelPreview(); renderDtLabels(); }); // re-measure once Kanit has loaded
+
+// offline: sw.js keeps a copy of the app so it still opens with the internet down
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))){
+  navigator.serviceWorker.register('sw.js').catch(err => console.error(err));
+}
 purgeOldRecords().catch(err => console.error(err));
 </script>
 </body>
