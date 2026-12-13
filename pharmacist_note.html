@@ -340,13 +340,15 @@
   .sidebar a{display:block; padding:10px 14px; border-radius:12px; color:var(--label); text-decoration:none;}
   .sidebar a:hover{background:var(--fill-3);}
   .sidebar a.active{background:var(--blue); color:#fff; font-weight:600;}
+  .sidebar .side-credit{margin-top:auto; padding:12px 14px 0; border-top:1px solid var(--separator); font-size:12px; line-height:17px; color:var(--label-2);}
+  .sidebar .side-credit button{font:inherit; color:var(--blue); background:none; border:0; padding:0; cursor:pointer;}
   @media (max-width:900px){
     body{padding-left:16px;}
     .sidebar{
       position:sticky; bottom:auto; z-index:5; flex-direction:row; width:auto; overflow-x:auto;
       margin:-32px -16px 20px; padding:10px 12px; border-right:0; border-bottom:1px solid var(--separator);
     }
-    .sidebar .brand{display:none;}
+    .sidebar .brand, .sidebar .side-credit{display:none;}
     .sidebar a{white-space:nowrap; padding:8px 14px;}
   }
 
@@ -373,6 +375,10 @@
   <a href="#label">ฉลากยา (Rx Label)</a>
   <a href="#insulin">แผนจ่ายอินซูลิน</a>
   <a href="#downtime">HosXP ใช้ไม่ได้</a>
+  <div class="side-credit">
+    Designed &amp; Developed by<br>ภญ.ธมลวรรณ จันทร์แก้ว<br>© 2569 ·
+    <button type="button" class="pl-about-open">เกี่ยวกับโปรแกรม</button>
+  </div>
 </nav>
 
 <div class="wrap">
@@ -850,7 +856,7 @@
 
 <footer class="pl-credit">
   Designed &amp; Developed by ภญ.ธมลวรรณ จันทร์แก้ว · © 2569 ·
-  <button type="button" id="pl-about-open">เกี่ยวกับโปรแกรม</button>
+  <button type="button" class="pl-about-open">เกี่ยวกับโปรแกรม</button>
 </footer>
 </div>
 
@@ -2796,7 +2802,7 @@ window.addEventListener('hashchange', showPage);
 
 // ---------- About (credit) ----------
 const aboutDialog = $('#pl-about');
-$('#pl-about-open').addEventListener('click', () => aboutDialog.showModal());
+$$('.pl-about-open').forEach(b => b.addEventListener('click', () => aboutDialog.showModal()));
 aboutDialog.addEventListener('click', (e) => { if (e.target === aboutDialog) aboutDialog.close(); });
 
 // ---------- Init ----------
