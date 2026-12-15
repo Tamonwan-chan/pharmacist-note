@@ -342,6 +342,11 @@
   .rd-qr{width:32.625mm; height:32.625mm; display:block;} /* 1 square = 9 dots on a 203 dpi printer */
   .rd-letter{font-size:56pt; line-height:1;}
   .rd-box{margin-top:3mm; padding:1mm 5mm; border:1mm solid #000; border-radius:1mm; font-size:22pt; line-height:1.4;}
+  .rd-cut{ /* 15 small tags to cut apart */
+    display:grid; grid-template-columns:repeat(3, 25mm); grid-auto-rows:11mm;
+    border:solid #000; border-width:0.25mm 0 0 0.25mm; font-size:18pt; line-height:1;
+  }
+  .rd-cut span{display:flex; align-items:center; justify-content:center; border:solid #000; border-width:0 0.25mm 0.25mm 0;}
   .rd-free{width:100%; white-space:pre-wrap; line-height:1.35;} /* font size is fitted in JS */
   .rd-free.empty{font-size:13pt; font-weight:400; color:var(--label-2);}
   .rd-free-field{margin-top:16px;}
@@ -2535,6 +2540,7 @@ const RIDER_STICKERS = [
   { name: 'Telemed (จ)', html: riderTelemed('Telemed (จ)') },
   { name: 'มี UNISON อีก', html: riderLine('มี UNISON อีก', 34, 'white-space:nowrap') },
   { name: 'มียากินอีก', html: riderLine('มียากินอีก', 36, 'white-space:nowrap') },
+  { name: 'ยาใหม่ (ตัดได้ 15 ชิ้น)', html: `<div class="rd-cut">${'<span>ยาใหม่</span>'.repeat(15)}</div>` },
   { name: 'ข้อความอิสระ', free: true } // text comes from #rdText
 ];
 const RIDER_FREE = RIDER_STICKERS.findIndex(r => r.free);
