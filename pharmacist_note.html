@@ -3081,6 +3081,9 @@ function showPage(){
   page = PAGES[id];
   Object.values(PAGES).forEach(p => { p.el.hidden = p !== page; });
   $$('.sidebar a').forEach(a => a.classList.toggle('active', a.hash === '#' + id));
+  // browser tab shows the page's menu name, e.g. "label · Pharmacist's Note"
+  const link = $(`.sidebar a[href="#${id}"]`);
+  document.title = link ? `${link.textContent.trim()} · Pharmacist's Note` : "Pharmacist's Note";
   if (page.kind === 'label'){
     renderLabelPreview();
     rxSearch.focus();
