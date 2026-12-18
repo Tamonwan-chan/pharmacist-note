@@ -8,7 +8,7 @@
   Offline (or no answer within 4 seconds): uses the saved copy.
 */
 const CACHE = 'pharmacist-note-v1';
-const CORE = ['pharmacist_note.html', 'drug_labels.js', 'MR_form.html'];
+const CORE = ['pharmacist_note.html', 'drug_labels.js', 'drug_list.js', 'MR_form.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
