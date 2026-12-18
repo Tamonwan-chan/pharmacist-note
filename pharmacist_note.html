@@ -418,10 +418,10 @@
   <a href="#mr">MR</a>
   <a href="#adr">ADR</a>
   <a href="#note">RxNote</a>
-  <a href="#label">ฉลากช่วย</a>
   <a href="#rider">Rider</a>
+  <a href="#downtime">Label</a>
+  <a href="#label">ฉลากช่วย</a>
   <a href="#insulin">Insulin</a>
-  <a href="#downtime">label</a>
   <div class="side-credit">
     Designed &amp; Developed by<br>ภญ.ธมลวรรณ จันทร์แก้ว<br>© 2569 ·
     <button type="button" class="pl-about-open">เกี่ยวกับโปรแกรม</button>
@@ -876,7 +876,7 @@
 <div class="page" id="page-downtime" hidden>
   <div class="page-head">
     <div>
-      <h1>label</h1>
+      <h1>Label</h1>
     </div>
     <div class="head-actions">
       <button class="btn btn-sm saved-btn" type="button">รายการที่บันทึก</button>
@@ -3081,7 +3081,7 @@ function showPage(){
   page = PAGES[id];
   Object.values(PAGES).forEach(p => { p.el.hidden = p !== page; });
   $$('.sidebar a').forEach(a => a.classList.toggle('active', a.hash === '#' + id));
-  // browser tab shows the page's menu name, e.g. "label · Pharmacist's Note"
+  // browser tab shows the page's menu name, e.g. "Label · Pharmacist's Note"
   const link = $(`.sidebar a[href="#${id}"]`);
   document.title = link ? `${link.textContent.trim()} · Pharmacist's Note` : "Pharmacist's Note";
   if (page.kind === 'label'){

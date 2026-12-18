@@ -10,10 +10,10 @@
 | MR | `pharmacist_note.html#mr` | Medication Reconciliation (วิธีใช้ด้านล่าง) |
 | ADR | `pharmacist_note.html#adr` | แพ้ยา / ADR แบบ SOAP + timeline (เรียงตามวันที่อัตโนมัติ), causality ตาม Naranjo (เลือกเอง หรือทำแบบประเมิน Naranjo 10 ข้อแล้วระบบคำนวณให้ ไม่บังคับ), seriousness, plan แบบติ๊กเลือก + พิมพ์เพิ่ม |
 | RxNote | `pharmacist_note.html#note` | บันทึกทั่วไปแบบ SOAP พร้อมหัวข้อ |
-| ฉลากช่วย | `pharmacist_note.html#label` | ค้นหายาแล้วพิมพ์ฉลากคำแนะนำการใช้ยา (วิธีใช้ด้านล่าง) |
 | Rider | `pharmacist_note.html#rider` | สติกเกอร์สำเร็จรูปสำหรับถุงยาที่ส่งถึงบ้าน (วิธีใช้ด้านล่าง) |
+| Label | `pharmacist_note.html#downtime` | พิมพ์ฉลากยาพร้อมชื่อผู้ป่วยและ HN ระหว่างที่ HosXP ล่ม (วิธีใช้ด้านล่าง) |
+| ฉลากช่วย | `pharmacist_note.html#label` | ค้นหายาแล้วพิมพ์ฉลากคำแนะนำการใช้ยา (วิธีใช้ด้านล่าง) |
 | Insulin | `pharmacist_note.html#insulin` | คำนวณจำนวนขวดอินซูลินที่ต้องจ่ายถึงวันนัด (วิธีใช้ด้านล่าง) |
-| label | `pharmacist_note.html#downtime` | พิมพ์ฉลากยาพร้อมชื่อผู้ป่วยและ HN ระหว่างที่ HosXP ล่ม (วิธีใช้ด้านล่าง) |
 
 หน้า MR, ADR และ Pharmacist's note มี **คัดลอกข้อความ**, **พิมพ์สติกเกอร์**, บันทึกอัตโนมัติ และ **รายการที่บันทึก** (แยกรายการตามหน้า) ช่อง S/O/A/P ที่เว้นว่างจะไม่แสดงในข้อความ
 
