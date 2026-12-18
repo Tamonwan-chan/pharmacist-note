@@ -339,7 +339,6 @@ const HOSPITAL_DRUGS = [
   ["Warfarin 5 mg เม็ด", "1490162", "ต้านการแข็งตัวของเลือด", "WARFARIN***** 5 mg (X ) ชมพู*HAD* 5 mg. x 1 เม็ด"],
   ["Warfarin 4 mg เม็ด", "1570003", "ต้านการแข็งตัวของเลือด", "Warfarin****=4= mg (X) สีเหลือง*HAD* 4 mg. x 1 เม็ด"],
   ["Warfarin 2 mg เม็ด", "1540001", "ต้านการแข็งตัวของเลือด", "Warfarin ** 2 mg (X) สีส้ม*HAD* 2 mg. x 1 เม็ด"],
-  ["Water Irrigate 1000ml ขวด", "1620009", "น้ำล้างแผล", "Water Irrigate 1000ml . % x 1 ขวด"],
   ["White soft paraffin (Vaseline) 450g กระปุก", "1490159", "ทาให้ผิวชุ่มชื้น", "VASALIN 10 g x 1 ตลับ (10 g.)"],
   ["Whitfield ointment 15g หลอด", "1000321", "ทารักษากลาก เกลื้อน", "Whitfield oint. (กลากเกลื้อน) 6+3 % x 1 หลอด"],
   ["Zidovudine 100mg แคปซูล", "1500028,1570010", "ยาต้านไวรัส", "Zidovudine(AZT) (C),Napha 100 mg. x 1 แคปซูล / Zidovudine(Buy) (C) 100 mg. x 1 แคปซูล"],
