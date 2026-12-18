@@ -32,7 +32,8 @@ self.addEventListener('fetch', e => {
 
 async function networkFirst(req){
   const cache = await caches.open(CACHE);
-  const net = fetch(req).then(res => {
+  // no-cache: always ask GitHub, so a new version shows at once instead of after the 10-minute browser cache
+  const net = fetch(req, { cache: 'no-cache' }).then(res => {
     if (res.ok) cache.put(req, res.clone());
     return res;
   });
