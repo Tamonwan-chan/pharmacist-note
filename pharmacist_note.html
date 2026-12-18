@@ -246,11 +246,10 @@
   #printArea{position:fixed; left:-10000px; top:0; visibility:hidden;}
   .sticker{
     width:80mm; height:60mm; display:flex; flex-direction:column; overflow:hidden;
-    background:#fff; color:#000; font-family:var(--font);
+    position:relative; background:#fff; color:#000; font-family:var(--font);
     break-after:page; page-break-after:always;
   }
   .sticker:last-child{break-after:auto; page-break-after:auto;}
-  .sticker{position:relative;}
   .sticker-page{position:absolute; right:3mm; bottom:1mm; font-size:8pt;}
   .sticker-credit{position:absolute; left:3mm; bottom:1mm; font-size:6.5pt; line-height:8pt;}
 
@@ -315,8 +314,7 @@
   .ins-table{width:100%; min-width:560px; border-collapse:collapse; font-size:15px; line-height:20px;}
   .ins-table th{text-align:left; font-size:13px; font-weight:500; color:var(--label-2); padding:10px 16px 8px;}
   .ins-table td{padding:10px 16px; border-top:1px solid var(--separator); vertical-align:top;}
-  .ins-table td.ins-num{text-align:right;}
-  .ins-table th.ins-num{text-align:right;}
+  .ins-table .ins-num{text-align:right;}
   .ins-table .ins-waste{font-weight:600;}
   .ins-empty{color:var(--label-2);}
 
@@ -974,7 +972,7 @@
 <dialog class="sheet" id="helpDialog">
   <div class="sheet-head">
     <h2>วิธีใช้</h2>
-    <button class="btn btn-sm" id="helpClose" type="button">เสร็จสิ้น</button>
+    <form method="dialog"><button class="btn btn-sm" type="submit">เสร็จสิ้น</button></form>
   </div>
   <div class="sheet-body">
     <div class="card">
@@ -1009,7 +1007,7 @@
 <dialog class="sheet" id="savedDialog">
   <div class="sheet-head">
     <h2>รายการที่บันทึก</h2>
-    <button class="btn btn-sm" id="savedClose" type="button">เสร็จสิ้น</button>
+    <form method="dialog"><button class="btn btn-sm" type="submit">เสร็จสิ้น</button></form>
   </div>
   <div class="sheet-body">
     <input type="text" class="saved-search" id="savedSearch" placeholder="ค้นหาชื่อยา สถานที่ หรือข้อความ">
@@ -1209,22 +1207,18 @@
 </datalist>
 
 <script>
-const DRUG_LIST = ["2 - PAM 1g Vial/Amp", "Acetate Ringer 1000 ml ถุง", "Acetylcysteine 300mg/3ml Vial/Amp", "Acyclovir 400 mg. เม็ด", "Adrenaline 1mg. in 1ml Vial/Amp", "Adrenosine 6mg/2ml Vial/Amp", "Albendazole 200 mg เม็ด", "Albendazole 200mg/5ml, 10ml ขวด", "Alcohol 70% 70%,450ml ขวด", "Alcohol 70% 70%,60ml ขวด", "Alcohol 95% 95%,450ml ขวด", "Alfacalcidol 0.25mcg เม็ด", "Allopurinol 100 mg เม็ด", "Amikacin SO4 500mg/2ml Vial/Amp", "Amiloride+HCTZ 5+50mg เม็ด", "Amiodarone HCl 200 mg(Cordaron เม็ด", "Amiodarone HCl 150mg/3ml. Vial/Amp", "Amitriptyline 10 mg เม็ด", "Amitriptyline 25 mg เม็ด", "Amlodipine 5 mg. เม็ด", "Amlodipine 10 mg. เม็ด", "Ammonia aromatic 60 ml. ขวด", "Amox.+Clav. 1.2g Vial/Amp", "Amox.+Clav. 875+125mg. เม็ด", "Amox.+Clav. 457mg/5ml,70ml ขวด", "Amoxycillin 250 mg เม็ด", "Amoxycillin 500 mg เม็ด", "Amoxycillin 125 mg/5 ml ขวด", "Amoxycillin 250 mg/5 ml ขวด", "Amphotericin B 50 mg Vial/Amp", "Ampicillin 1 gm Vial/Amp", "Antazoline+teryzoline+etc 10 ml ขวด", "Aspirin EC 81 mg เม็ด", "Aspirin EC 300 mg เม็ด", "Atenolol 100 mg เม็ด", "Atenolol 50 mg. เม็ด", "Atorvastatin 40mg เม็ด", "Atropine SO4 0.6 mg in 1ml. Vial/Amp", "Azathioprine 50mg เม็ด", "Baclofen 10mg เม็ด", "Benzathine Pen G 1.2 mu Vial/Amp", "Benzhexol 2 mg เม็ด", "Benzyl benzoate 60 ml. ขวด", "Berodual forte 2:2 ขวด", "Betamethasone 0.1% in 15gm หลอด", "Budesonide 200mcg,200dose อัน", "Budesonide nasal spray,120dose 64 mcg/dose ขวด", "C.P.M. 4 mg เม็ด", "C.P.M. 2 mg/5 ml ขวด", "C.P.M. 10mg in 1ml. Vial/Amp", "Cal polystyrene sulfonate 5g ซอง", "Calamine 60ml ขวด", "Calcium carbonate 1.5g เม็ด", "Calcium gluconate 1g/10ml Vial/Amp", "Captopril 25 mg เม็ด", "Carbamazepine 200mg เม็ด", "Carminative 180ml ขวด", "Carvedilol 6.25mg เม็ด", "Carvedilol 12.50mg เม็ด", "Cefazolin 1g Vial/Amp", "Cefotaxime 1 gm Vial/Amp", "Ceftazidime 1 gm Vial/Amp", "Ceftriaxone 1 gm Vial/Amp", "Cetirizine HCl 10 mg เม็ด", "Charcoal, activated 50 gm/pack ถุง", "Chloramphenicol eye dr 10ml ขวด", "Chloramphenicol ear dr.1%in10ml ขวด", "Chlorhexidine mouth wash 0.12% ขวด", "Chlorhexidine scrub 4%in5lit. ขวด", "Chlorhexidine scrub 4%in500ml ขวด", "Chloroquine 250 mg เม็ด", "Chlorpromazine 25 mg เม็ด", "Chlorpromazine 100 mg เม็ด", "Ciprofloxacin 250 mg เม็ด", "Ciprofloxacin 400mg/vial Vial/Amp", "Clarithromycin 500mg เม็ด", "Clindamycin 300 mg เม็ด", "Clindamycin 600mg/4ml Vial/Amp", "Clobetasol propionate 0.05%,5g หลอด", "Clonazepam 2mg เม็ด", "Clonazepam 0.5 mg เม็ด", "Clopidogrel 75 mg เม็ด", "Clotrimazole 10mg หลอด", "Clotrimazole,15G 0.1% in 15gm หลอด", "Clotrimazole vag. 100 mg เม็ด", "Cloxacillin 1 gm Vial/Amp", "Clozapine 100mg เม็ด", "Clozapine 25mg เม็ด", "Coal tar sol 450 ml ขวด", "Colchicine 0.6 mg เม็ด", "Colistin 150mg/vial Vial/Amp", "Conjugated estrogen 0.625 mg เม็ด", "Cotrimoxazole 400+80mg เม็ด", "Cotrimoxazole 200+40mg/5ml ขวด", "Cream base 500 g กระปุก", "Cream base 1 kg กระปุก", "D.5.S 500ml. ถุง", "D-10-S 1000ml ถุง", "D-10-S/2 1000ml ถุง", "D-5-S 1000 ml. ถุง", "D-5-S/2 1000 ml. ถุง", "D-5-S/3 500 ml. ถุง", "D-5-S/5 500 ml. ถุง", "D-5-W 100 ml. Vial/Amp", "D-5-W 1000 ml. ถุง", "D-5-W 250 ml. ถุง", "Dapsone 100 mg เม็ด", "Deferiprone 500mg เม็ด", "Dexamethasone 4 mg in1ml. Vial/Amp", "Dexa+Neo. eye dr.4 ml ขวด", "Dextromethorphan 15 mg เม็ด", "Diazepam 2 mg เม็ด", "Diazepam 5 mg เม็ด", "Diazepam 10mg. in2ml. Vial/Amp", "Diclofenac 25 mg เม็ด", "Dicloxacillin 250mg เม็ด", "Dicloxacillin 62.5mg/5ml ขวด", "Diethylcarbamazine 300mg เม็ด", "Digoxin 0.25 mg เม็ด", "Digoxin 0.25 mg in 2 ml Vial/Amp", "Dimenhydrinate 50 mg เม็ด", "Dimenhydrinate 50mg in 1ml. Vial/Amp", "Dipotassium clorazepate 5 mg เม็ด", "Dolutegravir 50mg เม็ด", "Domperidone 10 mg เม็ด", "Domperidone 1 mg/ml in 30 m ขวด", "Dopamine HCl 250mg in10ml Vial/Amp", "Doxazosin 2mg เม็ด", "Doxycycline HCl 100 mg เม็ด", "dT vaccine 0.5ml Vial/Amp", "dT vaccine 5ml Vial/Amp", "Duproct supp. เม็ด", "Efavirenz 600mg เม็ด", "Enalapril 5 mg เม็ด", "Enalapril 20 mg เม็ด", "Enoxaparin 40mg Vial/Amp", "Enoxaparin 60mg Vial/Amp", "Ergotamine+Caff. 1+100mg เม็ด", "Erythromycin 60 ml. 125mg/5ml. ขวด", "ERIG 1000 iu vial,5ml Vial/Amp", "Ethambutol 400mg เม็ด", "Ethambutol 500mg เม็ด", "Etonogestrel 68mg หลอด", "Favipiravir 200mg เม็ด", "Fenofibrate 200mg เม็ด", "Fentanyl citrate 50mcg/2ml Vial/Amp", "Ferrous fumarate 200mg เม็ด", "Ferrous fumarate drops 15 mg Fe/0.6ml ขวด", "Finesteride 5mg เม็ด", "Fluconazole 200 mg เม็ด", "Fluoxetine HCl 20 mg เม็ด", "Fluphenazine dec. 25mg in 1ml. Vial/Amp", "Fluticasone furoate 27.5mcg/spray ขวด", "Folic acid 5 mg เม็ด", "Formaldehyde 40% in 450 ml ขวด", "Furosemide 40 mg เม็ด", "Furosemide 500 mg เม็ด", "Furosemide 20 mg in 2 ml Vial/Amp", "Furosemide 250 mg/25ml. Vial/Amp", "Gabapentine 300mg เม็ด", "Gemfibrozil 300 mg เม็ด", "Gentamicin SO4 80mg in 2ml. Vial/Amp", "Glipizide 5 mg. เม็ด", "Glucose 50% 50%,50ml Vial/Amp", "Glycerin 450ml ขวด", "Glyceryl guaiacolate 100mg เม็ด", "Glyceryl guaiacolate 100mg/5ml 60ml ขวด", "Griseofulvin 500 mg เม็ด", "Haloperidol 0.5 mg เม็ด", "Griseofulvin 500 mg เม็ด", "Haloperidol 0.5 mg เม็ด", "Haloperidol 2 mg เม็ด", "Haloperidol 5 mg เม็ด", "Haloperidol 5 mg. in 1 ml Vial/Amp", "Haloperidol dec. 50 mg in 1ml. Vial/Amp", "HCTZ 25 mg เม็ด", "Hydralazine 25 mg เม็ด", "Hydralazine 20mg/amp Vial/Amp", "Hydrocortisone 100mg/2ml Vial/Amp", "Hydrogen peroxide 20 vol.in450ml. ขวด", "Hydroxyzine HCl 10 mg เม็ด", "Hydroxychloroquine 200mg เม็ด", "Hyoscine 10mg เม็ด", "Hyoscine 5mg/5ml in 30ml ขวด", "Hyoscine 20mg/1ml(Buscop Vial/Amp", "Ibuprofen 200 mg เม็ด", "Ibuprofen 400 mg เม็ด", "Ibuprofen 60 ml 100mg/5ml ขวด", "Ipratopium+Fenoterol 20ml ขวด", "Ipratopium+Fenoterol 0.02mg+0.05mg/d อัน", "Imipramine HCl 25 mg เม็ด", "Isoniazid 100mg เม็ด", "Isosorbide dinitrate 10 mg เม็ด", "Isosorbide dinitrate subling. 5mg เม็ด", "Isosorbide mononitrate 20 mg เม็ด", "Itraconazole 100 mg เม็ด", "KCL 20mEq in 10ml Vial/Amp", "KCL 500 mg เม็ด", "KCL 500mg/5ml,240ml ขวด", "Ketoconazole 200 mg เม็ด", "Lactulose 66.7%,100ml ขวด", "Lamivudine 150mg เม็ด", "Lamivudine 300mg เม็ด", "Lamivudine 10mg/ml ขวด", "Levomed 250+25mg เม็ด", "Levonorgestrel(Postinor) 0.75mg เม็ด", "Lidocaine 2% in 50 ml Vial/Amp", "Lidocaine viscous 100ml ขวด", "Lithium carbonate 300 mg เม็ด", "Loperamide 2 mg เม็ด", "Lorazepam 0.5 mg เม็ด", "Lorazepam 2 mg เม็ด", "Losartan 50mg เม็ด", "lynestrenol(Exluton) 0.5mg,28's เม็ด", "Magnesium SO4 50% in 2ml Vial/Amp", "Manidipine HCL 20 mg เม็ด", "Medroxyprogesterone 150mg/3ml(Depo- Vial/Amp", "Meropenam 1g/vial Vial/Amp", "Metformin 500 mg เม็ด", "Methimazole 5 mg เม็ด", "Methotrexate 2.5 mg เม็ด", "Methyldopa 250 mg เม็ด", "Methylergometrine 0.2mg in1ml Vial/Amp", "Metoclopramide 10 mg เม็ด", "Metoclopramide 10mg / 2ml. Vial/Amp", "Metoprolol 100 mg เม็ด", "Metronidazole 200 mg เม็ด", "Metronidazole 0.5% in 100ml Vial/Amp", "Milk of magnesia 240ml ขวด", "Mixtard Insulin 30:70 in 10ml Vial/Amp", "Molnupiravir 200mg เม็ด", "Morphine SO4 10mg in 1ml. Vial/Amp", "Morphine MST 10mg เม็ด", "Morphine IR 10mg เม็ด", "Mupirocin 2% 5g หลอด", "N.S.S. 3% in 500ml Vial/Amp", "N.S.S.,5ml 0.9% หลอด", "N.S.S.1000ml 0.9% Vial/Amp", "N.S.S.100ml 0.9% Vial/Amp", "N.S.S.Irrigate,1000ml 0.9% ขวด", "Naloxone 0.4mg/ml Vial/Amp", "Nicardipine 10mg/10ml Vial/Amp", "Nifedipine 20 mgSR เม็ด", "Nor-epinephrine 4mg/4ml Vial/Amp", "Norethisterone 5 mg (Primolute- เม็ด", "Norfloxacin 400 mg เม็ด", "Nortriptyline 25mg เม็ด", "Nystatin vag. เม็ด", "NPH Insulin 100 iu/ml,10ml Vial/Amp", "Ofloxacin 200 mg เม็ด", "Omeprazole 20 mg เม็ด", "Omeprazole 40mg/vial Vial/Amp", "ORS Adult 6.975 gm. ซอง", "ORS ped. 5.5g ซอง", "Oseltamivir 75mg เม็ด", "Oseltamivir 30mg เม็ด", "Oseltamivir 45mg เม็ด", "Oxytocin 10iu in 1ml Vial/Amp", "P.G.S. 5.0 mu (3 gm) Vial/Amp", "P.T.U. 50 mg เม็ด", "Paracetamol 120mg/5ml ขวด", "Paracetamol 325 mg เม็ด", "Paracetamol 500 mg เม็ด", "Paracetamol,drop 60mg/0.6ml ขวด", "Perphenazine 4 mg เม็ด", "Pethidine HCl 50mg in 1ml. Vial/Amp", "Phenobarbital 60 mg (gr.1) เม็ด", "Phenytoin Na 100 mg เม็ด", "Phenytoin Na 250mg/5ml Vial/Amp", "Pioglitasone 30mg เม็ด", "Piperacillin+Tazobactam 4.5g/vial Vial/Amp", "Podophyllin 25% ขวด", "Povidone iodine 10% ขวด", "Povidone iodine 110% ขวด", "Povidone iodine scrub 7.5%in450ml ขวด", "Prednisolone 5 mg เม็ด", "Propranolol 10 mg เม็ด", "Propranolol 40 mg เม็ด", "Pyrazinamide 500mg เม็ด", "Rabie vaccine Vial/Amp", "Remdesivir 100mg/vial Vial/Amp", "Regular Insulin 10 ml Vial/Amp", "Rifampicin 300mg เม็ด", "Rifampicin 450mg เม็ด", "Risperidone 1mg เม็ด", "Risperidone 2mg เม็ด", "Roxithromycin 150 mg เม็ด", "Salbutamol 2 mg เม็ด", "Salbutamol 20ml,0.5% ขวด", "Salbutamol 2mg/5ml ขวด", "Salbutamol 0.1mg/dose อัน", "Salicylic acid 25% ขวด", "Seroflo Evohaler 25/125mcg อัน", "Sertraline 50mg เม็ด", "Silver sulfadiazine 1% in 500 gm กระปุก", "Simethicone 80 mg เม็ด", "Simvastatin 20mg เม็ด", "Simvastatin 40mg เม็ด", "Sod.valproate 200 mg,EC เม็ด", "Sod.valproate 500mg CR เม็ด", "Sodium bicarb. 300 mg เม็ด", "Sodium bicarb. 7.5% in 50ml. Vial/Amp", "Sodium chloride 300mg/tab เม็ด", "Special Mouth Wash 3800ml ขวด", "Spironolactone 25 mg เม็ด", "Streptokinase 1.5MIU Vial/Amp", "Sulfasalazine 500 mg เม็ด", "Syrup 450ml ขวด", "T.A. 0.02% in 5 gm หลอด", "T.A. 0.1% in 5 gm หลอด", "T.A. 1g ซอง", "T.A. 10 mg in 1ml. Vial/Amp", "Tenofovir 300mg เม็ด", "TDF+3TC+DTG 300+300+50mg เม็ด", "Terbutaline 0.5mg in 1ml. Vial/Amp", "Terbutaline 2.5 mg เม็ด", "Tetracaine eye dr.0.5%15ml ขวด", "Theophylline 200 mg เม็ด", "Thyroxin Na 0.1 mg เม็ด", "Ticargrelor 90mg เม็ด", "Tramadol 50 mg/ml,2ml Vial/Amp", "Tramadol 50 mg เม็ด", "Tranexamic acid 250mg/5ml Vial/Amp", "Tranexamic acid 250mg เม็ด", "Trazodone 50mg เม็ด", "Triferdine เม็ด", "Trifluoperazine 5 mg เม็ด", "Vancomycin 500 mg/vial Vial/Amp", "Verapamil 40 mg เม็ด", "Verapamil SR 240mg เม็ด", "Vitamin C 100 mg เม็ด", "Vitamin B1 100mg เม็ด", "Vitamin B1 100mg/ml Vial/Amp", "Vitamin B6 50mg เม็ด", "Vitamin D2 20000iu เม็ด", "Vitamin K1 1 mg in 0.5 ml Vial/Amp", "Vitamin K1 10 mg in 1 ml Vial/Amp", "Warfarin Na 3 mg เม็ด", "Warfarin Na 5 mg เม็ด", "Warfarin Na 4 mg เม็ด", "Warfarin Na 2 mg เม็ด", "Water for inj 1000ml Vial/Amp", "Water for inj 100ml Vial/Amp", "Water for inj. 10 ml Vial/Amp", "Water Irrigate 1000ml ขวด", "Whit soft parafin 450g กระปุก", "Whitfield ointment 15g หลอด", "Zidovudine 100mg เม็ด", "Zidovudine 10mg/ml ขวด", "Zinc Oxide 7.5%,5g หลอด", "น้ำตาเทียม 10ml ขวด", "ยาคุมกำเนิด เม็ด 0.03+0.15mg เม็ด", "Carbetocin (DURATOCIN) 500mcg/amp Vial/Amp", "Sulprostone (NALADOR) 500mcg/amp Vial/Amp", "Nevirapine 10mg/ml ขวด", "Betahistine 6 mg เม็ด", "Cefixime 100 mg in10ml. เม็ด", "Ertapenam 1 g Vial/Amp", "(KOCITAF) Emtri+TAF+Dolu(Napha) 200+25+50 mg เม็ด", "Fenofibrate 100mg (NAPHA) เม็ด", "Simvastatin 10mg (NAPHA) เม็ด", "TDF 300 mg (NAPHA) เม็ด", "Gemfibrozil 600 mg (NAPHA) เม็ด", "Unison ผู้ใหญ่ ลูก", "ขมิ้นชัน 500 mg แคปซูล", "Anoro Elipta 62.5+25 mcg อัน", "Spiriva Handihaler 18 mcg อัน", "Syringe Insulin 0.5 ml อัน", "Syringe Insulin 1 ml อัน"];
+const DRUG_LIST = ["2 - PAM 1g Vial/Amp", "Acetate Ringer 1000 ml ถุง", "Acetylcysteine 300mg/3ml Vial/Amp", "Acyclovir 400 mg. เม็ด", "Adrenaline 1mg. in 1ml Vial/Amp", "Adrenosine 6mg/2ml Vial/Amp", "Albendazole 200 mg เม็ด", "Albendazole 200mg/5ml, 10ml ขวด", "Alcohol 70% 70%,450ml ขวด", "Alcohol 70% 70%,60ml ขวด", "Alcohol 95% 95%,450ml ขวด", "Alfacalcidol 0.25mcg เม็ด", "Allopurinol 100 mg เม็ด", "Amikacin SO4 500mg/2ml Vial/Amp", "Amiloride+HCTZ 5+50mg เม็ด", "Amiodarone HCl 200 mg(Cordaron เม็ด", "Amiodarone HCl 150mg/3ml. Vial/Amp", "Amitriptyline 10 mg เม็ด", "Amitriptyline 25 mg เม็ด", "Amlodipine 5 mg. เม็ด", "Amlodipine 10 mg. เม็ด", "Ammonia aromatic 60 ml. ขวด", "Amox.+Clav. 1.2g Vial/Amp", "Amox.+Clav. 875+125mg. เม็ด", "Amox.+Clav. 457mg/5ml,70ml ขวด", "Amoxycillin 250 mg เม็ด", "Amoxycillin 500 mg เม็ด", "Amoxycillin 125 mg/5 ml ขวด", "Amoxycillin 250 mg/5 ml ขวด", "Amphotericin B 50 mg Vial/Amp", "Ampicillin 1 gm Vial/Amp", "Antazoline+teryzoline+etc 10 ml ขวด", "Aspirin EC 81 mg เม็ด", "Aspirin EC 300 mg เม็ด", "Atenolol 100 mg เม็ด", "Atenolol 50 mg. เม็ด", "Atorvastatin 40mg เม็ด", "Atropine SO4 0.6 mg in 1ml. Vial/Amp", "Azathioprine 50mg เม็ด", "Baclofen 10mg เม็ด", "Benzathine Pen G 1.2 mu Vial/Amp", "Benzhexol 2 mg เม็ด", "Benzyl benzoate 60 ml. ขวด", "Berodual forte 2:2 ขวด", "Betamethasone 0.1% in 15gm หลอด", "Budesonide 200mcg,200dose อัน", "Budesonide nasal spray,120dose 64 mcg/dose ขวด", "C.P.M. 4 mg เม็ด", "C.P.M. 2 mg/5 ml ขวด", "C.P.M. 10mg in 1ml. Vial/Amp", "Cal polystyrene sulfonate 5g ซอง", "Calamine 60ml ขวด", "Calcium carbonate 1.5g เม็ด", "Calcium gluconate 1g/10ml Vial/Amp", "Captopril 25 mg เม็ด", "Carbamazepine 200mg เม็ด", "Carminative 180ml ขวด", "Carvedilol 6.25mg เม็ด", "Carvedilol 12.50mg เม็ด", "Cefazolin 1g Vial/Amp", "Cefotaxime 1 gm Vial/Amp", "Ceftazidime 1 gm Vial/Amp", "Ceftriaxone 1 gm Vial/Amp", "Cetirizine HCl 10 mg เม็ด", "Charcoal, activated 50 gm/pack ถุง", "Chloramphenicol eye dr 10ml ขวด", "Chloramphenicol ear dr.1%in10ml ขวด", "Chlorhexidine mouth wash 0.12% ขวด", "Chlorhexidine scrub 4%in5lit. ขวด", "Chlorhexidine scrub 4%in500ml ขวด", "Chloroquine 250 mg เม็ด", "Chlorpromazine 25 mg เม็ด", "Chlorpromazine 100 mg เม็ด", "Ciprofloxacin 250 mg เม็ด", "Ciprofloxacin 400mg/vial Vial/Amp", "Clarithromycin 500mg เม็ด", "Clindamycin 300 mg เม็ด", "Clindamycin 600mg/4ml Vial/Amp", "Clobetasol propionate 0.05%,5g หลอด", "Clonazepam 2mg เม็ด", "Clonazepam 0.5 mg เม็ด", "Clopidogrel 75 mg เม็ด", "Clotrimazole 10mg หลอด", "Clotrimazole,15G 0.1% in 15gm หลอด", "Clotrimazole vag. 100 mg เม็ด", "Cloxacillin 1 gm Vial/Amp", "Clozapine 100mg เม็ด", "Clozapine 25mg เม็ด", "Coal tar sol 450 ml ขวด", "Colchicine 0.6 mg เม็ด", "Colistin 150mg/vial Vial/Amp", "Conjugated estrogen 0.625 mg เม็ด", "Cotrimoxazole 400+80mg เม็ด", "Cotrimoxazole 200+40mg/5ml ขวด", "Cream base 500 g กระปุก", "Cream base 1 kg กระปุก", "D.5.S 500ml. ถุง", "D-10-S 1000ml ถุง", "D-10-S/2 1000ml ถุง", "D-5-S 1000 ml. ถุง", "D-5-S/2 1000 ml. ถุง", "D-5-S/3 500 ml. ถุง", "D-5-S/5 500 ml. ถุง", "D-5-W 100 ml. Vial/Amp", "D-5-W 1000 ml. ถุง", "D-5-W 250 ml. ถุง", "Dapsone 100 mg เม็ด", "Deferiprone 500mg เม็ด", "Dexamethasone 4 mg in1ml. Vial/Amp", "Dexa+Neo. eye dr.4 ml ขวด", "Dextromethorphan 15 mg เม็ด", "Diazepam 2 mg เม็ด", "Diazepam 5 mg เม็ด", "Diazepam 10mg. in2ml. Vial/Amp", "Diclofenac 25 mg เม็ด", "Dicloxacillin 250mg เม็ด", "Dicloxacillin 62.5mg/5ml ขวด", "Diethylcarbamazine 300mg เม็ด", "Digoxin 0.25 mg เม็ด", "Digoxin 0.25 mg in 2 ml Vial/Amp", "Dimenhydrinate 50 mg เม็ด", "Dimenhydrinate 50mg in 1ml. Vial/Amp", "Dipotassium clorazepate 5 mg เม็ด", "Dolutegravir 50mg เม็ด", "Domperidone 10 mg เม็ด", "Domperidone 1 mg/ml in 30 m ขวด", "Dopamine HCl 250mg in10ml Vial/Amp", "Doxazosin 2mg เม็ด", "Doxycycline HCl 100 mg เม็ด", "dT vaccine 0.5ml Vial/Amp", "dT vaccine 5ml Vial/Amp", "Duproct supp. เม็ด", "Efavirenz 600mg เม็ด", "Enalapril 5 mg เม็ด", "Enalapril 20 mg เม็ด", "Enoxaparin 40mg Vial/Amp", "Enoxaparin 60mg Vial/Amp", "Ergotamine+Caff. 1+100mg เม็ด", "Erythromycin 60 ml. 125mg/5ml. ขวด", "ERIG 1000 iu vial,5ml Vial/Amp", "Ethambutol 400mg เม็ด", "Ethambutol 500mg เม็ด", "Etonogestrel 68mg หลอด", "Favipiravir 200mg เม็ด", "Fenofibrate 200mg เม็ด", "Fentanyl citrate 50mcg/2ml Vial/Amp", "Ferrous fumarate 200mg เม็ด", "Ferrous fumarate drops 15 mg Fe/0.6ml ขวด", "Finesteride 5mg เม็ด", "Fluconazole 200 mg เม็ด", "Fluoxetine HCl 20 mg เม็ด", "Fluphenazine dec. 25mg in 1ml. Vial/Amp", "Fluticasone furoate 27.5mcg/spray ขวด", "Folic acid 5 mg เม็ด", "Formaldehyde 40% in 450 ml ขวด", "Furosemide 40 mg เม็ด", "Furosemide 500 mg เม็ด", "Furosemide 20 mg in 2 ml Vial/Amp", "Furosemide 250 mg/25ml. Vial/Amp", "Gabapentine 300mg เม็ด", "Gemfibrozil 300 mg เม็ด", "Gentamicin SO4 80mg in 2ml. Vial/Amp", "Glipizide 5 mg. เม็ด", "Glucose 50% 50%,50ml Vial/Amp", "Glycerin 450ml ขวด", "Glyceryl guaiacolate 100mg เม็ด", "Glyceryl guaiacolate 100mg/5ml 60ml ขวด", "Griseofulvin 500 mg เม็ด", "Haloperidol 0.5 mg เม็ด","Haloperidol 2 mg เม็ด", "Haloperidol 5 mg เม็ด", "Haloperidol 5 mg. in 1 ml Vial/Amp", "Haloperidol dec. 50 mg in 1ml. Vial/Amp", "HCTZ 25 mg เม็ด", "Hydralazine 25 mg เม็ด", "Hydralazine 20mg/amp Vial/Amp", "Hydrocortisone 100mg/2ml Vial/Amp", "Hydrogen peroxide 20 vol.in450ml. ขวด", "Hydroxyzine HCl 10 mg เม็ด", "Hydroxychloroquine 200mg เม็ด", "Hyoscine 10mg เม็ด", "Hyoscine 5mg/5ml in 30ml ขวด", "Hyoscine 20mg/1ml(Buscop Vial/Amp", "Ibuprofen 200 mg เม็ด", "Ibuprofen 400 mg เม็ด", "Ibuprofen 60 ml 100mg/5ml ขวด", "Ipratopium+Fenoterol 20ml ขวด", "Ipratopium+Fenoterol 0.02mg+0.05mg/d อัน", "Imipramine HCl 25 mg เม็ด", "Isoniazid 100mg เม็ด", "Isosorbide dinitrate 10 mg เม็ด", "Isosorbide dinitrate subling. 5mg เม็ด", "Isosorbide mononitrate 20 mg เม็ด", "Itraconazole 100 mg เม็ด", "KCL 20mEq in 10ml Vial/Amp", "KCL 500 mg เม็ด", "KCL 500mg/5ml,240ml ขวด", "Ketoconazole 200 mg เม็ด", "Lactulose 66.7%,100ml ขวด", "Lamivudine 150mg เม็ด", "Lamivudine 300mg เม็ด", "Lamivudine 10mg/ml ขวด", "Levomed 250+25mg เม็ด", "Levonorgestrel(Postinor) 0.75mg เม็ด", "Lidocaine 2% in 50 ml Vial/Amp", "Lidocaine viscous 100ml ขวด", "Lithium carbonate 300 mg เม็ด", "Loperamide 2 mg เม็ด", "Lorazepam 0.5 mg เม็ด", "Lorazepam 2 mg เม็ด", "Losartan 50mg เม็ด", "lynestrenol(Exluton) 0.5mg,28's เม็ด", "Magnesium SO4 50% in 2ml Vial/Amp", "Manidipine HCL 20 mg เม็ด", "Medroxyprogesterone 150mg/3ml(Depo- Vial/Amp", "Meropenam 1g/vial Vial/Amp", "Metformin 500 mg เม็ด", "Methimazole 5 mg เม็ด", "Methotrexate 2.5 mg เม็ด", "Methyldopa 250 mg เม็ด", "Methylergometrine 0.2mg in1ml Vial/Amp", "Metoclopramide 10 mg เม็ด", "Metoclopramide 10mg / 2ml. Vial/Amp", "Metoprolol 100 mg เม็ด", "Metronidazole 200 mg เม็ด", "Metronidazole 0.5% in 100ml Vial/Amp", "Milk of magnesia 240ml ขวด", "Mixtard Insulin 30:70 in 10ml Vial/Amp", "Molnupiravir 200mg เม็ด", "Morphine SO4 10mg in 1ml. Vial/Amp", "Morphine MST 10mg เม็ด", "Morphine IR 10mg เม็ด", "Mupirocin 2% 5g หลอด", "N.S.S. 3% in 500ml Vial/Amp", "N.S.S.,5ml 0.9% หลอด", "N.S.S.1000ml 0.9% Vial/Amp", "N.S.S.100ml 0.9% Vial/Amp", "N.S.S.Irrigate,1000ml 0.9% ขวด", "Naloxone 0.4mg/ml Vial/Amp", "Nicardipine 10mg/10ml Vial/Amp", "Nifedipine 20 mgSR เม็ด", "Nor-epinephrine 4mg/4ml Vial/Amp", "Norethisterone 5 mg (Primolute- เม็ด", "Norfloxacin 400 mg เม็ด", "Nortriptyline 25mg เม็ด", "Nystatin vag. เม็ด", "NPH Insulin 100 iu/ml,10ml Vial/Amp", "Ofloxacin 200 mg เม็ด", "Omeprazole 20 mg เม็ด", "Omeprazole 40mg/vial Vial/Amp", "ORS Adult 6.975 gm. ซอง", "ORS ped. 5.5g ซอง", "Oseltamivir 75mg เม็ด", "Oseltamivir 30mg เม็ด", "Oseltamivir 45mg เม็ด", "Oxytocin 10iu in 1ml Vial/Amp", "P.G.S. 5.0 mu (3 gm) Vial/Amp", "P.T.U. 50 mg เม็ด", "Paracetamol 120mg/5ml ขวด", "Paracetamol 325 mg เม็ด", "Paracetamol 500 mg เม็ด", "Paracetamol,drop 60mg/0.6ml ขวด", "Perphenazine 4 mg เม็ด", "Pethidine HCl 50mg in 1ml. Vial/Amp", "Phenobarbital 60 mg (gr.1) เม็ด", "Phenytoin Na 100 mg เม็ด", "Phenytoin Na 250mg/5ml Vial/Amp", "Pioglitasone 30mg เม็ด", "Piperacillin+Tazobactam 4.5g/vial Vial/Amp", "Podophyllin 25% ขวด", "Povidone iodine 10% ขวด", "Povidone iodine 110% ขวด", "Povidone iodine scrub 7.5%in450ml ขวด", "Prednisolone 5 mg เม็ด", "Propranolol 10 mg เม็ด", "Propranolol 40 mg เม็ด", "Pyrazinamide 500mg เม็ด", "Rabie vaccine Vial/Amp", "Remdesivir 100mg/vial Vial/Amp", "Regular Insulin 10 ml Vial/Amp", "Rifampicin 300mg เม็ด", "Rifampicin 450mg เม็ด", "Risperidone 1mg เม็ด", "Risperidone 2mg เม็ด", "Roxithromycin 150 mg เม็ด", "Salbutamol 2 mg เม็ด", "Salbutamol 20ml,0.5% ขวด", "Salbutamol 2mg/5ml ขวด", "Salbutamol 0.1mg/dose อัน", "Salicylic acid 25% ขวด", "Seroflo Evohaler 25/125mcg อัน", "Sertraline 50mg เม็ด", "Silver sulfadiazine 1% in 500 gm กระปุก", "Simethicone 80 mg เม็ด", "Simvastatin 20mg เม็ด", "Simvastatin 40mg เม็ด", "Sod.valproate 200 mg,EC เม็ด", "Sod.valproate 500mg CR เม็ด", "Sodium bicarb. 300 mg เม็ด", "Sodium bicarb. 7.5% in 50ml. Vial/Amp", "Sodium chloride 300mg/tab เม็ด", "Special Mouth Wash 3800ml ขวด", "Spironolactone 25 mg เม็ด", "Streptokinase 1.5MIU Vial/Amp", "Sulfasalazine 500 mg เม็ด", "Syrup 450ml ขวด", "T.A. 0.02% in 5 gm หลอด", "T.A. 0.1% in 5 gm หลอด", "T.A. 1g ซอง", "T.A. 10 mg in 1ml. Vial/Amp", "Tenofovir 300mg เม็ด", "TDF+3TC+DTG 300+300+50mg เม็ด", "Terbutaline 0.5mg in 1ml. Vial/Amp", "Terbutaline 2.5 mg เม็ด", "Tetracaine eye dr.0.5%15ml ขวด", "Theophylline 200 mg เม็ด", "Thyroxin Na 0.1 mg เม็ด", "Ticargrelor 90mg เม็ด", "Tramadol 50 mg/ml,2ml Vial/Amp", "Tramadol 50 mg เม็ด", "Tranexamic acid 250mg/5ml Vial/Amp", "Tranexamic acid 250mg เม็ด", "Trazodone 50mg เม็ด", "Triferdine เม็ด", "Trifluoperazine 5 mg เม็ด", "Vancomycin 500 mg/vial Vial/Amp", "Verapamil 40 mg เม็ด", "Verapamil SR 240mg เม็ด", "Vitamin C 100 mg เม็ด", "Vitamin B1 100mg เม็ด", "Vitamin B1 100mg/ml Vial/Amp", "Vitamin B6 50mg เม็ด", "Vitamin D2 20000iu เม็ด", "Vitamin K1 1 mg in 0.5 ml Vial/Amp", "Vitamin K1 10 mg in 1 ml Vial/Amp", "Warfarin Na 3 mg เม็ด", "Warfarin Na 5 mg เม็ด", "Warfarin Na 4 mg เม็ด", "Warfarin Na 2 mg เม็ด", "Water for inj 1000ml Vial/Amp", "Water for inj 100ml Vial/Amp", "Water for inj. 10 ml Vial/Amp", "Water Irrigate 1000ml ขวด", "Whit soft parafin 450g กระปุก", "Whitfield ointment 15g หลอด", "Zidovudine 100mg เม็ด", "Zidovudine 10mg/ml ขวด", "Zinc Oxide 7.5%,5g หลอด", "น้ำตาเทียม 10ml ขวด", "ยาคุมกำเนิด เม็ด 0.03+0.15mg เม็ด", "Carbetocin (DURATOCIN) 500mcg/amp Vial/Amp", "Sulprostone (NALADOR) 500mcg/amp Vial/Amp", "Nevirapine 10mg/ml ขวด", "Betahistine 6 mg เม็ด", "Cefixime 100 mg in10ml. เม็ด", "Ertapenam 1 g Vial/Amp", "(KOCITAF) Emtri+TAF+Dolu(Napha) 200+25+50 mg เม็ด", "Fenofibrate 100mg (NAPHA) เม็ด", "Simvastatin 10mg (NAPHA) เม็ด", "TDF 300 mg (NAPHA) เม็ด", "Gemfibrozil 600 mg (NAPHA) เม็ด", "Unison ผู้ใหญ่ ลูก", "ขมิ้นชัน 500 mg แคปซูล", "Anoro Elipta 62.5+25 mcg อัน", "Spiriva Handihaler 18 mcg อัน", "Syringe Insulin 0.5 ml อัน", "Syringe Insulin 1 ml อัน"];
 
 const $ = (sel, ctx=document) => ctx.querySelector(sel);
 const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
 
-// populate drug datalist
-(function populateDrugList(){
-  const dl = $('#drugListOptions');
-  const frag = document.createDocumentFragment();
-  DRUG_LIST.forEach(item => {
-    const opt = document.createElement('option');
-    opt.value = item;
-    frag.appendChild(opt);
-  });
-  dl.appendChild(frag);
-})();
+$('#drugListOptions').append(...DRUG_LIST.map(v => new Option(v)));
 
 const DRUG_PARSE_OVERRIDES = {
   'Mixtard Insulin 30:70 in 10ml Vial/Amp': { name: 'Mixtard Insulin', strength: '70/30' }
@@ -1244,23 +1238,13 @@ function findFirstDrugMatch(query){
   return DRUG_LIST.find(item => item.toLowerCase().includes(q)) || null;
 }
 
+// "2026-12-08" -> "8/12/69" (th-TH uses the Buddhist year)
 function toThaiShort(dateStr){
-  if (!dateStr) return '';
-  const d = new Date(dateStr + 'T00:00:00');
-  if (isNaN(d)) return '';
-  const day = d.getDate();
-  const month = d.getMonth() + 1;
-  const beYear = d.getFullYear() + 543;
-  const yy = String(beYear).slice(-2);
-  return `${day}/${month}/${yy}`;
+  const d = dateStr ? new Date(dateStr + 'T00:00:00') : NaN;
+  return isNaN(d) ? '' : d.toLocaleDateString('th-TH', { day: 'numeric', month: 'numeric', year: '2-digit' });
 }
 
-function todayISO(){
-  const d = new Date();
-  const m = String(d.getMonth()+1).padStart(2,'0');
-  const day = String(d.getDate()).padStart(2,'0');
-  return `${d.getFullYear()}-${m}-${day}`;
-}
+function todayISO(){ return new Date().toLocaleDateString('sv'); } // sv = YYYY-MM-DD, local time
 
 function convertRegimen(raw){
   if (!raw) return '';
@@ -1337,21 +1321,16 @@ function addVisit(visitList, withTodayDates, data){
   return node;
 }
 
-function renumberVisits(visitList){
-  const blocks = $$('.visit-block', visitList);
+// numbers the blocks; the remove button shows only when there are 2 or more
+function renumber(list, blockSel, labelSel, removeSel, word){
+  const blocks = $$(blockSel, list);
   blocks.forEach((block, i) => {
-    $('.visit-label', block).textContent = `ครั้งที่ ${i+1}`;
-    $('.remove-visit', block).style.display = blocks.length > 1 ? '' : 'none';
+    $(labelSel, block).textContent = `${word} ${i+1}`;
+    $(removeSel, block).style.display = blocks.length > 1 ? '' : 'none';
   });
 }
-
-function renumberSources(){
-  const blocks = $$('.source-block', sourcesEl);
-  blocks.forEach((block, i) => {
-    $('.source-index', block).textContent = `แหล่งที่ ${i+1}`;
-    $('.remove-source', block).style.display = blocks.length > 1 ? '' : 'none';
-  });
-}
+const renumberVisits = visitList => renumber(visitList, '.visit-block', '.visit-label', '.remove-visit', 'ครั้งที่');
+const renumberSources = () => renumber(sourcesEl, '.source-block', '.source-index', '.remove-source', 'แหล่งที่');
 
 function sourceHasData(block){
   return $('.src-facility', block).value.trim()
@@ -1738,17 +1717,12 @@ window.addEventListener('keydown', e => {
 }, true);
 
 // ---------- Help ----------
-const helpDialog = $('#helpDialog');
-$('#helpBtn').addEventListener('click', () => helpDialog.showModal());
-$('#helpClose').addEventListener('click', () => helpDialog.close());
-// click on the backdrop closes the sheet
-helpDialog.addEventListener('click', (e) => { if (e.target === helpDialog) helpDialog.close(); });
+$('#helpBtn').addEventListener('click', () => $('#helpDialog').showModal());
 
 // ---------- Clear form ----------
 function resetForm(){
   $('#noteDate').value = todayISO();
   $('#allergyNo').checked = true;
-  $('#allergyYes').checked = false;
   allergyRows.innerHTML = '';
   $('#allergyBlock').style.display = 'none';
   $('#multiSource').checked = false;
@@ -1968,13 +1942,6 @@ async function renderSaved(){
     return;
   }
 
-  const el = (tag, cls, text) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  };
-
   recs.forEach(rec => {
     const { title, meta, detail } = page.summary(rec);
     const item = el('div', 'cell saved-item');
@@ -2033,8 +2000,6 @@ $$('.saved-btn').forEach(btn => btn.addEventListener('click', async () => {
   await renderSaved();
   savedDialog.showModal();
 }));
-$('#savedClose').addEventListener('click', () => savedDialog.close());
-savedDialog.addEventListener('click', (e) => { if (e.target === savedDialog) savedDialog.close(); });
 savedSearch.addEventListener('input', renderSaved);
 
 // ---------- SOAP pages (ADR + Pharmacist's note) ----------
@@ -2262,18 +2227,11 @@ function showRxResults(){
     sub: rxMatches.length ? 'เพิ่มชื่อนี้ แล้วเขียนคำแนะนำเอง' : 'ไม่พบในรายการ เพิ่มชื่อนี้ แล้วเขียนคำแนะนำเอง'
   });
   rxMatches.forEach((m, i) => {
-    const btn = document.createElement('button');
+    const btn = el('button', 'cell rx-item');
     btn.type = 'button';
-    btn.className = 'cell rx-item';
     btn.setAttribute('role', 'option');
     btn.tabIndex = -1;
-    const name = document.createElement('span');
-    name.className = 'rx-item-name';
-    name.textContent = m.src ? m.name : `+ ${m.name}`;
-    const sub = document.createElement('span');
-    sub.className = 'rx-item-sub';
-    sub.textContent = m.sub;
-    btn.append(name, sub);
+    btn.append(el('span', 'rx-item-name', m.src ? m.name : `+ ${m.name}`), el('span', 'rx-item-sub', m.sub));
     btn.addEventListener('mousedown', e => e.preventDefault()); // keep focus in the search box
     btn.addEventListener('click', () => pickRx(i, true));
     rxResults.appendChild(btn);
@@ -2348,35 +2306,20 @@ function selectRx(i){
 
 function renderRxList(){
   rxList.replaceChildren(...rxLabels.map((l, i) => {
-    const row = document.createElement('div');
-    row.className = 'cell rx-row' + (i === rxSel ? ' active' : '');
-    const pick = document.createElement('button');
+    const row = el('div', 'cell rx-row' + (i === rxSel ? ' active' : ''));
+    const pick = el('button', 'rx-row-pick');
     pick.type = 'button';
-    pick.className = 'rx-row-pick';
     if (i === rxSel) pick.setAttribute('aria-current', 'true');
-    const name = document.createElement('span');
-    name.className = 'rx-item-name';
-    name.textContent = `${i + 1}. ${l.name.trim() || 'ไม่มีชื่อยา'}`;
-    const sub = document.createElement('span');
-    sub.className = 'rx-item-sub';
-    sub.textContent = l.thai;
-    pick.append(name, sub);
+    pick.append(el('span', 'rx-item-name', `${i + 1}. ${l.name.trim() || 'ไม่มีชื่อยา'}`), el('span', 'rx-item-sub', l.thai));
     pick.addEventListener('click', () => { selectRx(i); rxText.focus(); });
-    const del = document.createElement('button');
+    const del = el('button', 'btn btn-sm btn-danger', 'ลบ');
     del.type = 'button';
-    del.className = 'btn btn-sm btn-danger';
-    del.textContent = 'ลบ';
     del.setAttribute('aria-label', `ลบ ${l.name}`);
     del.addEventListener('click', () => removeRx(i));
     row.append(pick, del);
     return row;
   }));
-  if (!rxLabels.length){
-    const empty = document.createElement('div');
-    empty.className = 'cell rx-empty';
-    empty.textContent = 'ยังไม่ได้เลือกยา';
-    rxList.appendChild(empty);
-  }
+  if (!rxLabels.length) rxList.appendChild(el('div', 'cell rx-empty', 'ยังไม่ได้เลือกยา'));
   $('#rxClear').hidden = !rxLabels.length;
   $('#rxPrint').textContent = `พิมพ์${rxLabels.length ? ` ${rxLabels.length} ` : ''}ฉลาก (80×60 มม.) · Ctrl+Enter`;
   markPickedRx();
@@ -2462,31 +2405,29 @@ function labelError(){
 function makeLabel(l){
   const node = stickerTpl.content.firstElementChild.cloneNode(true);
   node.classList.add('rx');
-  const head = document.createElement('div');
-  head.className = 'rx-head';
-  const name = document.createElement('div');
-  name.className = 'rx-name';
-  name.textContent = l.name.trim() || 'ชื่อยา';
-  const thai = document.createElement('div');
-  thai.className = 'rx-thai';
-  thai.textContent = l.thai.trim();
-  head.append(name, thai);
+  const head = el('div', 'rx-head');
+  head.append(el('div', 'rx-name', l.name.trim() || 'ชื่อยา'), el('div', 'rx-thai', l.thai.trim()));
   node.insertBefore(head, node.firstChild);
   $('.sticker-body', node).textContent = l.text.replace(/\s+$/, '');
   return node;
 }
 
-// shrinks the name and the instructions until they fit; node must be laid out (not display:none)
+// steps the font size of node down from max until fits() or min; returns fits(). Node must be laid out (not display:none)
+function shrinkToFit(node, fits, max, min, step = 0.5){
+  let pt = max;
+  node.style.fontSize = pt + 'pt';
+  while (!fits() && pt > min){ pt -= step; node.style.fontSize = pt + 'pt'; }
+  return fits();
+}
+
+// shrinks the name and the instructions until they fit
 const RX_NAME_PT = [16, 10], RX_BODY_PT = [12, 8];
 function fitLabel(node){
   const name = $('.rx-name', node), body = $('.sticker-body', node);
-  let pt = RX_NAME_PT[0];
-  name.style.fontSize = pt + 'pt';
-  while (name.scrollWidth > name.clientWidth && pt > RX_NAME_PT[1]){ pt -= 0.5; name.style.fontSize = pt + 'pt'; }
-  pt = RX_BODY_PT[0];
-  body.style.fontSize = pt + 'pt';
-  while (body.scrollHeight > body.clientHeight && pt > RX_BODY_PT[1]){ pt -= 0.5; body.style.fontSize = pt + 'pt'; }
-  return { nameFits: name.scrollWidth <= name.clientWidth, bodyFits: body.scrollHeight <= body.clientHeight };
+  return {
+    nameFits: shrinkToFit(name, () => name.scrollWidth <= name.clientWidth, ...RX_NAME_PT),
+    bodyFits: shrinkToFit(body, () => body.scrollHeight <= body.clientHeight, ...RX_BODY_PT)
+  };
 }
 
 function renderLabelPreview(){
@@ -2583,9 +2524,8 @@ function fitRiderFree(text){
   printArea.appendChild(node);
   const css = getComputedStyle(node);
   const maxH = node.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
-  const fitsAt = pt => { div.style.fontSize = pt + 'pt'; return div.scrollHeight <= maxH && div.scrollWidth <= div.clientWidth; };
-  let pt = RIDER_FREE_PT[0], fits = fitsAt(pt);
-  while (!fits && pt > RIDER_FREE_PT[1]) fits = fitsAt(--pt);
+  const fits = shrinkToFit(div, () => div.scrollHeight <= maxH && div.scrollWidth <= div.clientWidth, ...RIDER_FREE_PT, 1);
+  const pt = parseFloat(div.style.fontSize);
   node.remove();
   return { pt, fits };
 }
@@ -2871,16 +2811,11 @@ function expandDirection(raw, unit){
 }
 
 const dtVal = id => $('#' + id).value.trim();
-const nowHHMM = () => { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-const TH_MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const nowHHMM = () => new Date().toTimeString().slice(0, 5);
+// "8 ธ.ค. 69 14:30 น."
 function dtStamp(){
   const iso = dtVal('dtDate'), time = dtVal('dtTime');
-  let date = '';
-  if (iso){
-    const [y, m, d] = iso.split('-').map(Number);
-    date = `${d} ${TH_MONTHS[m - 1]} ${String(y + 543).slice(-2)}`;
-  }
-  return [date, time && `${time} น.`].filter(Boolean).join(' ');
+  return [iso && fmtThaiDate(isoToUTC(iso)), time && `${time} น.`].filter(Boolean).join(' ');
 }
 
 function readDtRow(row){
@@ -2953,30 +2888,21 @@ $('#dtAddRow').addEventListener('click', () => { $('.dt-med', addDtRow()).focus(
 function makeDtLabel(r){
   const node = stickerTpl.content.firstElementChild.cloneNode(true);
   node.classList.add('dt');
-  const el = (cls, text, tag = 'div') => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  };
-  const top = el('dt-top');
-  top.append(el('', `ชื่อ ${dtVal('dtName')}`, 'span'), el('dt-hn', `HN ${dtVal('dtHn')}`, 'span'));
-  const drug = el('dt-drug');
-  drug.append(el('', r.name, 'span'));
-  if (r.qty) drug.append(el('dt-qty', `# ${r.qty}`, 'span'));
-  const foot = el('dt-foot');
-  foot.append(el('', dtVal('dtDept'), 'span'), el('', dtStamp(), 'span'));
-  $('.sticker-body', node).replaceChildren(top, el('dt-sep'), drug, el('dt-dir', r.dir), foot);
+  const top = el('div', 'dt-top');
+  top.append(el('span', '', `ชื่อ ${dtVal('dtName')}`), el('span', 'dt-hn', `HN ${dtVal('dtHn')}`));
+  const drug = el('div', 'dt-drug');
+  drug.append(el('span', '', r.name));
+  if (r.qty) drug.append(el('span', 'dt-qty', `# ${r.qty}`));
+  const foot = el('div', 'dt-foot');
+  foot.append(el('span', '', dtVal('dtDept')), el('span', '', dtStamp()));
+  $('.sticker-body', node).replaceChildren(top, el('div', 'dt-sep'), drug, el('div', 'dt-dir', r.dir), foot);
   return node;
 }
 
-// shrinks the directions until the label fits; node must be laid out
+// shrinks the directions until the label fits
 function fitDtLabel(node){
-  const body = $('.sticker-body', node), dir = $('.dt-dir', node);
-  let pt = 13;
-  dir.style.fontSize = pt + 'pt';
-  while (body.scrollHeight > body.clientHeight && pt > 9){ pt -= 0.5; dir.style.fontSize = pt + 'pt'; }
-  return body.scrollHeight <= body.clientHeight;
+  const body = $('.sticker-body', node);
+  return shrinkToFit($('.dt-dir', node), () => body.scrollHeight <= body.clientHeight, 13, 9);
 }
 
 function renderDtLabels(){
@@ -3070,13 +2996,15 @@ function resetDowntime(){
 
 // ---------- Pages (sidebar menu) ----------
 const firstLine = t => (t || '').trim().split('\n')[0];
+// pages that keep no records
+const NOT_SAVED = { read: () => ({}), hasContent: () => false, apply(){}, reset(){}, summary: () => ({ title: '' }) };
 const PAGES = {
   mr: {
-    kind: 'mr', el: $('#page-mr'), out: '#output', draft: { id: null, createdAt: null },
+    kind: 'mr', el: $('#page-mr'), out: '#output',
     read: readState, apply: applyState, reset: resetForm, hasContent, summary: recordSummary
   },
   adr: {
-    kind: 'adr', el: $('#page-adr'), out: '#adrOutput', draft: { id: null, createdAt: null },
+    kind: 'adr', el: $('#page-adr'), out: '#adrOutput',
     read: () => readSoap($('#page-adr')), hasContent: soapHasContent, update: updateADR,
     // a record with Naranjo answers opens the checklist; a new form starts with it closed
     apply: s => { applySoap(PAGES.adr, s); $('#naranjoBox').open = !!naranjoResult(); },
@@ -3091,7 +3019,7 @@ const PAGES = {
     }
   },
   note: {
-    kind: 'note', el: $('#page-note'), out: '#pnOutput', draft: { id: null, createdAt: null },
+    kind: 'note', el: $('#page-note'), out: '#pnOutput',
     read: () => readSoap($('#page-note')), hasContent: soapHasContent, update: updatePN,
     apply: s => applySoap(PAGES.note, s),
     reset: () => applySoap(PAGES.note, { fields: { pnDate: todayISO() } }),
@@ -3101,22 +3029,13 @@ const PAGES = {
     }
   },
   // quick labels are not saved: nothing about the patient is on them
-  label: {
-    kind: 'label', el: $('#page-label'), out: null, draft: { id: null, createdAt: null },
-    read: () => ({}), hasContent: () => false, apply: () => {}, reset: () => {}, summary: () => ({ title: '' })
-  },
+  label: { ...NOT_SAVED, kind: 'label', el: $('#page-label'), out: null },
   // ready-made stickers: not saved either
-  rider: {
-    kind: 'rider', el: $('#page-rider'), out: null, draft: { id: null, createdAt: null },
-    read: () => ({}), hasContent: () => false, apply: () => {}, reset: () => {}, summary: () => ({ title: '' })
-  },
+  rider: { ...NOT_SAVED, kind: 'rider', el: $('#page-rider'), out: null },
   // a calculator, not a record: not saved either
-  insulin: {
-    kind: 'insulin', el: $('#page-insulin'), out: '#insOutput', draft: { id: null, createdAt: null },
-    read: () => ({}), hasContent: () => false, apply: () => {}, reset: resetInsulin, summary: () => ({ title: '' })
-  },
+  insulin: { ...NOT_SAVED, kind: 'insulin', el: $('#page-insulin'), out: '#insOutput', reset: resetInsulin },
   downtime: {
-    kind: 'downtime', el: $('#page-downtime'), out: '#dtOutput', draft: { id: null, createdAt: null },
+    kind: 'downtime', el: $('#page-downtime'), out: '#dtOutput',
     read: readDowntime, hasContent: downtimeHasContent, apply: applyDowntime, reset: resetDowntime,
     summary: rec => {
       const f = rec.state.fields || {};
@@ -3129,6 +3048,7 @@ const PAGES = {
     }
   }
 };
+Object.values(PAGES).forEach(p => { p.draft = { id: null, createdAt: null }; });
 let page = PAGES.mr;
 
 function showPage(){
@@ -3146,9 +3066,9 @@ function showPage(){
 window.addEventListener('hashchange', showPage);
 
 // ---------- About (credit) ----------
-const aboutDialog = $('#pl-about');
-$$('.pl-about-open').forEach(b => b.addEventListener('click', () => aboutDialog.showModal()));
-aboutDialog.addEventListener('click', (e) => { if (e.target === aboutDialog) aboutDialog.close(); });
+$$('.pl-about-open').forEach(b => b.addEventListener('click', () => $('#pl-about').showModal()));
+// a click on the backdrop closes any sheet
+$$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 
 // ---------- Init ----------
 resetForm();
