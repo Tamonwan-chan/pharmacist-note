@@ -2867,9 +2867,9 @@ function dtLabelRows(){
   return $$('.dt-row', dtRows).map(readDtRow).filter(r => r.drug).map(r => {
     // a drug typed by hand is printed as typed, with no indication or HosXP code
     const info = DRUG_INFO.get(r.drug);
-    const { name, form } = info ? splitDrugForm(r.drug) : { name: r.drug, form: '' };
-    // a bare number gets the pack form, e.g. "30" -> "30 เม็ด"
-    const qty = /^\d+(\.\d+)?$/.test(r.qty) && form && form !== 'Vial/Amp' ? `${r.qty} ${form}` : r.qty;
+    const name = info ? splitDrugForm(r.drug).name : r.drug;
+    // amount is printed as typed, "# 20" (no unit added)
+    const qty = r.qty;
     return { name, qty, dir: expandDirection(r.reg, r.unit), code: info ? info.code : '', ind: info ? info.ind : '', free: !info };
   });
 }
