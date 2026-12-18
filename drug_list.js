@@ -403,7 +403,8 @@ const HOSPITAL_DRUGS = [
   ["Roxithromycin 150 mg เม็ด", "1000267", "ยาฆ่าเชื้อแบคทีเรีย", "Roxithromycin tab (B) 150 mg. x 1 เม็ด"],
   ["Fenofibrate 100mg (NAPHA) เม็ด", "1550007", "ลดไขมันในเลือด", "Fenofibrate (C)(Napha)cap 100 mg. x 1 เม็ด"],
   ["Simvastatin 10mg (NAPHA) เม็ด", "1490126", "ลดไขมันในเลือด", "Simvastatin(X) ( NAPHA) 10 mg. x 1 เม็ด"],
-  ["Gemfibrozil 600mg (NAPHA) เม็ด", "1530082", "ลดไขมันในเลือด", "GEMFIBROZIL (NAPHA) (C) 600 mg. x 1 เม็ด"]
+  ["Gemfibrozil 600mg (NAPHA) เม็ด", "1530082", "ลดไขมันในเลือด", "GEMFIBROZIL (NAPHA) (C) 600 mg. x 1 เม็ด"],
+  ["Fluticasone furoate (Avamys) nasal spray 27.5mcg/spray ขวด", "1660027", "พ่นจมูก แก้ภูมิแพ้ คัดจมูก", "Fluticasone (C) nasal spray,120dose 27.5 mcg./dose x 1 ขวด"]
 ];
 
 const DRUG_LIST = HOSPITAL_DRUGS.map(d => d[0]);
