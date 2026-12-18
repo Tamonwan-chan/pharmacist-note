@@ -338,6 +338,8 @@
   .dt-foot > span:first-child{max-width:24mm;}
   .dt-foot > span:last-child{text-align:right; white-space:pre-line;}
   .dt-ind{text-align:center; font-size:9pt; font-weight:700; line-height:1.2;}
+  /* typed-in drug: boxed warning in place of the indication */
+  .dt-ind.dt-free{justify-self:center; border:0.3mm solid #000; border-radius:1mm; padding:0.3mm 1.5mm;}
   .dt-labels{display:flex; flex-wrap:wrap; justify-content:center; gap:16px; padding:20px 0;}
   .dt-labels .sticker{flex:0 0 auto; border-radius:2mm; box-shadow:0 0 0 1px rgba(59,47,38,0.1), 0 2px 0 var(--edge-1), 0 8px 14px -6px rgba(90,60,30,0.3);}
   .dt-labels:empty::before{content:"ใส่ยาอย่างน้อย 1 รายการเพื่อดูตัวอย่างฉลาก"; color:var(--label-2); font-size:15px;}
@@ -917,7 +919,7 @@
       <li>รหัสวิธีใช้: <code>1*2pc</code> → รับประทานครั้งละ 1 เม็ด วันละ 2 ครั้ง หลังอาหารเช้า - เย็น · <code>ac</code> = ก่อนอาหาร · ใช้ได้ 1-4 ครั้ง</li>
       <li><code>1*hs</code> ก่อนนอน · <code>1*prn</code> เมื่อมีอาการ · <code>0.5*hs</code> ครึ่งเม็ด · อินซูลิน <code>10-8</code> เช้า-เย็น, <code>10-0-8</code> เช้า-กลางวัน-เย็น, <code>10-0-8-6</code> เพิ่มก่อนนอน</li>
       <li>พิมพ์อย่างอื่นได้อิสระ · Enter ในช่องชื่อยา = เลือกยาตัวแรกที่ตรง · Enter ในช่องจำนวน = แถวถัดไป</li>
-      <li>ยาที่ไม่มีในรายการ พิมพ์ชื่อเองได้ (กรอบสีส้ม) ฉลากจะไม่มีข้อบ่งใช้ และข้อความคัดลอกจะไม่มีรหัส HosXP</li>
+      <li>ยาที่ไม่มีในรายการ พิมพ์ชื่อเองได้ (กรอบสีส้ม) ฉลากจะขึ้น "ยานอกรายการ ตรวจชื่อยา" แทนข้อบ่งใช้ และข้อความคัดลอกจะไม่มีรหัส HosXP</li>
     </ul>
   </section>
 
@@ -2929,7 +2931,8 @@ function makeDtLabel(r){
   drug.append(el('span', '', r.name));
   if (r.qty) drug.append(el('span', 'dt-qty', `# ${r.qty}`));
   const foot = el('div', 'dt-foot');
-  foot.append(el('span', '', dtVal('dtDept')), el('span', 'dt-ind', r.ind), el('span', '', dtStampLines()));
+  const ind = r.free ? el('span', 'dt-ind dt-free', 'ยานอกรายการ ตรวจชื่อยา') : el('span', 'dt-ind', r.ind);
+  foot.append(el('span', '', dtVal('dtDept')), ind, el('span', '', dtStampLines()));
   $('.sticker-body', node).replaceChildren(top, el('div', 'dt-sep'), drug, el('div', 'dt-dir', r.dir), foot);
   return node;
 }
