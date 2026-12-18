@@ -400,7 +400,10 @@ const HOSPITAL_DRUGS = [
   ["เสลดพังพอนกลีเซอลีน 30 ml ขวด", "1530078", "ป้ายแผลในปาก ทาแก้เริม", "เสลดพังพอนกลีเซอลีน(พญายอ)10% 10mlป้ายปาก/ทา 10 % x 1 ขวด (10 ml.)"],
   // ---------- ไม่อยู่ในบัญชียาปี 2570 แต่ยังมีใน HosXP (เพิ่มไว้เผื่อใช้) ----------
   ["Ketoconazole 200 mg เม็ด", "1000163", "ยาฆ่าเชื้อรา", "Ketoconazole tab 200 mg. x 1 เม็ด"],
-  ["Roxithromycin 150 mg เม็ด", "1000267", "ยาฆ่าเชื้อแบคทีเรีย", "Roxithromycin tab (B) 150 mg. x 1 เม็ด"]
+  ["Roxithromycin 150 mg เม็ด", "1000267", "ยาฆ่าเชื้อแบคทีเรีย", "Roxithromycin tab (B) 150 mg. x 1 เม็ด"],
+  ["Fenofibrate 100mg (NAPHA) เม็ด", "1550007", "ลดไขมันในเลือด", "Fenofibrate (C)(Napha)cap 100 mg. x 1 เม็ด"],
+  ["Simvastatin 10mg (NAPHA) เม็ด", "1490126", "ลดไขมันในเลือด", "Simvastatin(X) ( NAPHA) 10 mg. x 1 เม็ด"],
+  ["Gemfibrozil 600mg (NAPHA) เม็ด", "1530082", "ลดไขมันในเลือด", "GEMFIBROZIL (NAPHA) (C) 600 mg. x 1 เม็ด"]
 ];
 
 const DRUG_LIST = HOSPITAL_DRUGS.map(d => d[0]);

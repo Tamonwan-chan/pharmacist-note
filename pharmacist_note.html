@@ -341,8 +341,8 @@
   .dt-labels{display:flex; flex-wrap:wrap; justify-content:center; gap:16px; padding:20px 0;}
   .dt-labels .sticker{flex:0 0 auto; border-radius:2mm; box-shadow:0 0 0 1px rgba(59,47,38,0.1), 0 2px 0 var(--edge-1), 0 8px 14px -6px rgba(90,60,30,0.3);}
   .dt-labels:empty::before{content:"ใส่ยาอย่างน้อย 1 รายการเพื่อดูตัวอย่างฉลาก"; color:var(--label-2); font-size:15px;}
-  .dt-row.invalid .dt-med{box-shadow:0 0 0 2px var(--red);}
-  .dt-row.invalid .preview{color:var(--red);}
+  /* drug typed by hand (not in drug_list.js): allowed, just flagged */
+  .dt-row.free .dt-med{box-shadow:0 0 0 2px var(--orange);}
   .dt-codes{margin:0; padding:0 16px; list-style:none; font-size:13px; line-height:20px; color:var(--label-2);}
 
   /* Rider stickers (ready-made, from the old Word file) */
@@ -917,6 +917,7 @@
       <li>รหัสวิธีใช้: <code>1*2pc</code> → รับประทานครั้งละ 1 เม็ด วันละ 2 ครั้ง หลังอาหารเช้า - เย็น · <code>ac</code> = ก่อนอาหาร · ใช้ได้ 1-4 ครั้ง</li>
       <li><code>1*hs</code> ก่อนนอน · <code>1*prn</code> เมื่อมีอาการ · <code>0.5*hs</code> ครึ่งเม็ด · อินซูลิน <code>10-8</code> เช้า-เย็น, <code>10-0-8</code> เช้า-กลางวัน-เย็น, <code>10-0-8-6</code> เพิ่มก่อนนอน</li>
       <li>พิมพ์อย่างอื่นได้อิสระ · Enter ในช่องชื่อยา = เลือกยาตัวแรกที่ตรง · Enter ในช่องจำนวน = แถวถัดไป</li>
+      <li>ยาที่ไม่มีในรายการ พิมพ์ชื่อเองได้ (กรอบสีส้ม) ฉลากจะไม่มีข้อบ่งใช้ และข้อความคัดลอกจะไม่มีรหัส HosXP</li>
     </ul>
   </section>
 
@@ -1248,9 +1249,17 @@ function parseDrugString(raw){
 
 // name in the list first, then the HosXP name or code (e.g. "norgesic", "1490147")
 function findFirstDrugMatch(query){
-  const q = query.toLowerCase();
+  const q = query.toLowerCase().trim();
+  if (!q) return null;
+  // a word that starts with what was typed beats a match inside a word ("roxi": Roxithromycin, not Hydrogen peroxide)
+  const wordStart = DRUG_LIST.find(item => item.toLowerCase().split(/[\s+(),/]+/).some(w => w.startsWith(q)) || item.toLowerCase().startsWith(q));
+  if (wordStart) return wordStart;
   const hit = DRUG_LIST.find(item => item.toLowerCase().includes(q));
   if (hit) return hit;
+  // every word somewhere in the name, e.g. "gemfib 600" -> "Gemfibrozil 600mg (NAPHA) เม็ด"
+  const words = q.split(/\s+/).filter(Boolean);
+  const all = words.length > 1 && DRUG_LIST.find(item => words.every(w => item.toLowerCase().includes(w)));
+  if (all) return all;
   const squash = s => s.toLowerCase().replace(/[\s\-*#_.]+/g, '');
   const sq = squash(query);
   if (!sq) return null;
@@ -2853,12 +2862,13 @@ function readDtRow(row){
 
 // rows with a drug from the list, ready for a label
 function dtLabelRows(){
-  return $$('.dt-row', dtRows).map(readDtRow).filter(r => DRUG_SET.has(r.drug)).map(r => {
-    const { name, form } = splitDrugForm(r.drug);
+  return $$('.dt-row', dtRows).map(readDtRow).filter(r => r.drug).map(r => {
+    // a drug typed by hand is printed as typed, with no indication or HosXP code
+    const info = DRUG_INFO.get(r.drug);
+    const { name, form } = info ? splitDrugForm(r.drug) : { name: r.drug, form: '' };
     // a bare number gets the pack form, e.g. "30" -> "30 เม็ด"
     const qty = /^\d+(\.\d+)?$/.test(r.qty) && form && form !== 'Vial/Amp' ? `${r.qty} ${form}` : r.qty;
-    const { code, ind } = DRUG_INFO.get(r.drug);
-    return { name, qty, dir: expandDirection(r.reg, r.unit), code, ind };
+    return { name, qty, dir: expandDirection(r.reg, r.unit), code: info ? info.code : '', ind: info ? info.ind : '', free: !info };
   });
 }
 
@@ -2954,11 +2964,6 @@ function downtimeError(){
     $('#' + (dtVal('dtHn') ? 'dtName' : 'dtHn')).focus();
     return 'กรุณาใส่ HN และชื่อผู้ป่วยก่อนพิมพ์';
   }
-  const bad = $$('.dt-row', dtRows).find(r => r.classList.contains('invalid'));
-  if (bad){
-    $('.dt-med', bad).focus();
-    return 'มียาที่ไม่อยู่ในรายการ กรุณาเลือกจากรายการ';
-  }
   if (!dtLabelRows().length) return 'กรุณาเพิ่มยาอย่างน้อย 1 รายการ';
   return '';
 }
@@ -2969,7 +2974,7 @@ function generateDowntime(){
   const rows = dtLabelRows();
   lines.push(`- จ่ายยา ${rows.length} รายการ`);
   rows.forEach((r, i) => {
-    lines.push(`${i + 1}. ${r.name}${r.qty ? ' # ' + r.qty : ''}${r.code ? ` [HosXP ${r.code.replace(/,/g, '/')}]` : ''}`);
+    lines.push(`${i + 1}. ${r.name}${r.qty ? ' # ' + r.qty : ''}${r.code ? ` [HosXP ${r.code.replace(/,/g, '/')}]` : ''}${r.free ? ' [ยานอกรายการ พิมพ์เอง]' : ''}`);
     if (r.dir) r.dir.split('\n').forEach(l => lines.push('   ' + l));
   });
   return lines.join('\n');
@@ -2979,11 +2984,10 @@ function updateDowntime(){
   $$('.dt-row', dtRows).forEach((row, i) => {
     $('.med-index', row).textContent = `#${i + 1}`;
     const r = readDtRow(row);
-    const invalid = !!r.drug && !DRUG_SET.has(r.drug);
-    row.classList.toggle('invalid', invalid);
-    $('.preview', row).textContent = invalid
-      ? 'ไม่อยู่ในรายการยา กด Enter เพื่อเลือกยาที่ใกล้เคียง หรือเลือกจากรายการ'
-      : (r.reg ? '→ ' + expandDirection(r.reg, r.unit).replace(/\n/g, ' · ') : '');
+    const free = !!r.drug && !DRUG_SET.has(r.drug);
+    row.classList.toggle('free', free);
+    const dir = r.reg ? '→ ' + expandDirection(r.reg, r.unit).replace(/\n/g, ' · ') : '';
+    $('.preview', row).textContent = [free ? 'ยานอกรายการ (พิมพ์เอง) พิมพ์บนฉลากตามที่พิมพ์' : '', dir].filter(Boolean).join(' ');
   });
   $('#dtOutput').value = generateDowntime();
   renderDtLabels();
