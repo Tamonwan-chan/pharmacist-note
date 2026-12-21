@@ -8,7 +8,7 @@
 | เมนู | ลิงก์ตรง | เนื้อหา |
 |---|---|---|
 | MR | `pharmacist_note.html#mr` | Medication Reconciliation (วิธีใช้ด้านล่าง) |
-| ADR | `pharmacist_note.html#adr` | แพ้ยา / ADR แบบ SOAP + timeline (เรียงตามวันที่อัตโนมัติ), causality ตาม Naranjo (เลือกเอง หรือทำแบบประเมิน Naranjo 10 ข้อแล้วระบบคำนวณให้ ไม่บังคับ), seriousness, plan แบบติ๊กเลือก + พิมพ์เพิ่ม |
+| ADR | `pharmacist_note.html#adr` | แพ้ยา / ADR แบบ SOAP + timeline (เรียงตามวันที่อัตโนมัติ), กราฟยา (drug timeline: ยาแต่ละตัวเป็นเส้นตามวันเริ่ม-หยุด เหตุการณ์ที่ติ๊ก ADR เป็นเส้นแดง R1, R2) พิมพ์เป็นสติกเกอร์ 80×60 มม. ได้, causality ตาม Naranjo (เลือกเอง หรือทำแบบประเมิน Naranjo 10 ข้อแล้วระบบคำนวณให้ ไม่บังคับ), seriousness, plan แบบติ๊กเลือก + พิมพ์เพิ่ม |
 | RxNote | `pharmacist_note.html#note` | บันทึกทั่วไปแบบ SOAP พร้อมหัวข้อ |
 | Rider | `pharmacist_note.html#rider` | สติกเกอร์สำเร็จรูปสำหรับถุงยาที่ส่งถึงบ้าน (วิธีใช้ด้านล่าง) |
 | Label | `pharmacist_note.html#downtime` | พิมพ์ฉลากยาพร้อมชื่อผู้ป่วยและ HN ระหว่างที่ HosXP ล่ม (วิธีใช้ด้านล่าง) |

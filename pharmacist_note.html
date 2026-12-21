@@ -264,6 +264,13 @@
   }
   .sticker:last-child{break-after:auto; page-break-after:auto;}
   .sticker-page{position:absolute; right:3mm; bottom:1mm; font-size:8pt;}
+  .sticker > svg{display:block;}
+
+  /* ADR drug chart: on screen it is the sticker itself, scaled up */
+  .adr-chart{max-width:520px; margin:0 auto; background:#fff; border-radius:8px; box-shadow:var(--tile-edge); font-family:var(--font); color:#000;}
+  .adr-chart svg{display:block; width:100%; height:auto;}
+  .adr-chart-empty{padding:24px 16px; text-align:center; font-size:15px; color:var(--label-2);}
+  .tl-adr-wrap{display:flex; align-items:center; gap:6px; font-size:15px; font-weight:600; color:var(--red); cursor:pointer;}
 
   /* credit footer + About dialog */
   .pl-credit{margin-top:8px; padding:16px; border-top:1px solid var(--separator); text-align:center; font-size:13px; line-height:18px; color:var(--label-2);}
@@ -568,7 +575,20 @@
       <div id="tlRows"></div>
       <button class="cell row-btn" id="addTlBtn" type="button">+ เพิ่มเหตุการณ์</button>
     </div>
-    <div class="group-footer">เรียงตามวันที่/เวลาอัตโนมัติ · กด Enter ที่ช่องเหตุการณ์เพื่อเพิ่มแถว</div>
+    <div class="group-footer">เรียงตามวันที่/เวลาอัตโนมัติ · กด Enter ที่ช่องเหตุการณ์เพื่อเพิ่มแถว · ติ๊ก ADR = แสดงในกราฟยาเป็นเส้นแดง R1, R2...</div>
+  </section>
+
+  <section class="section sec-allergy">
+    <h2 class="section-title"><span class="step">G</span>กราฟยา (Drug timeline)</h2>
+    <div class="card">
+      <div id="drRows"></div>
+      <button class="cell row-btn" id="addDrBtn" type="button">+ เพิ่มยา</button>
+      <div class="cell"><div class="adr-chart" id="adrChart"></div></div>
+      <div class="cell">
+        <button class="btn btn-lg" id="adrChartPrint" type="button">พิมพ์กราฟยาเป็นสติกเกอร์ (80×60 มม.)</button>
+      </div>
+    </div>
+    <div class="group-footer">ไม่ใส่วันเริ่ม = ใช้ยามาก่อน (◀) · ไม่ใส่วันหยุด = ยังใช้อยู่ (▶) · ○ เริ่มยา · ⊗ หยุดยา</div>
   </section>
 
   <section class="section sec-o">
@@ -1149,7 +1169,32 @@
         <label>เหตุการณ์</label>
         <input type="text" class="tl-event" placeholder="เช่น เริ่มยา Amoxicillin 500 mg 1x3 pc / เริ่มมีผื่นคัน">
       </div>
+      <label class="tl-adr-wrap row-end" title="แสดงเป็นเส้นแดงในกราฟยา"><input type="checkbox" class="check tl-adr"> ADR</label>
       <button class="btn btn-sm btn-danger remove-tl row-end" type="button">ลบ</button>
+    </div>
+  </div>
+</template>
+
+<template id="drRowTpl">
+  <div class="dr-row cell">
+    <div class="row">
+      <div class="field" style="flex:2; min-width:180px;">
+        <label>ชื่อยา</label>
+        <input type="text" class="dr-drug" list="drugListOptions" placeholder="เช่น Ceftriaxone">
+      </div>
+      <div class="field" style="flex:2; min-width:150px;">
+        <label>ขนาด/วิธีใช้ (ไม่บังคับ)</label>
+        <input type="text" class="dr-dose" placeholder="เช่น 2 g IV OD">
+      </div>
+      <div class="field" style="max-width:190px; min-width:150px;">
+        <label>วันเริ่ม</label>
+        <input type="date" class="dr-start">
+      </div>
+      <div class="field" style="max-width:190px; min-width:150px;">
+        <label>วันหยุด</label>
+        <input type="date" class="dr-stop">
+      </div>
+      <button class="btn btn-sm btn-danger remove-dr row-end" type="button">ลบ</button>
     </div>
   </div>
 </template>
@@ -2070,15 +2115,15 @@ function readSoap(el){
     fields[f.id] = f.type === 'radio' ? f.checked : f.type === 'checkbox' ? (f.checked ? f.value : '') : f.value;
   });
   const timeline = $$('.tl-row', el).map(r => ({
-    date: $('.tl-date', r).value, time: $('.tl-time', r).value, event: $('.tl-event', r).value
+    date: $('.tl-date', r).value, time: $('.tl-time', r).value, event: $('.tl-event', r).value, adr: $('.tl-adr', r).checked
   }));
-  return { fields, timeline };
+  return { fields, timeline, drugs: readDrugs(el) };
 }
 
 // anything typed besides the record date and the default radio choice
 function soapHasContent(s){
   return Object.entries(s.fields).some(([id, v]) => typeof v === 'string' && v.trim() && !/Date$/.test(id))
-    || s.timeline.some(t => t.event.trim());
+    || s.timeline.some(t => t.event.trim()) || (s.drugs || []).some(d => d.drug.trim());
 }
 
 function applySoap(p, s){
@@ -2092,6 +2137,8 @@ function applySoap(p, s){
       tlRows.innerHTML = '';
       const tl = s.timeline && s.timeline.length ? s.timeline : [null];
       tl.forEach(t => addTlRow(t));
+      drRows.innerHTML = '';
+      (s.drugs && s.drugs.length ? s.drugs : [null]).forEach(d => addDrRow(d));
     }
     p.update();
   } finally {
@@ -2107,6 +2154,7 @@ function addTlRow(data){
     $('.tl-date', node).value = data.date || '';
     $('.tl-time', node).value = data.time || '';
     $('.tl-event', node).value = data.event || '';
+    $('.tl-adr', node).checked = !!data.adr;
   }
   $('.remove-tl', node).addEventListener('click', () => { node.remove(); updateADR(); });
   $('.tl-event', node).addEventListener('keydown', e => {
@@ -2122,6 +2170,119 @@ $('#addTlBtn').addEventListener('click', () => addTlRow());
 $('#adrDrug').addEventListener('input', () => {
   const v = $('#adrDrug').value;
   if (DRUG_LIST.includes(v)) $('#adrDrug').value = parseDrugString(v).name;
+});
+
+// ----- ADR drug chart (Gantt): one bar per drug, a red line per event ticked ADR -----
+const drRows = $('#drRows');
+const readDrugs = el => $$('.dr-row', el).map(r => ({
+  drug: $('.dr-drug', r).value, dose: $('.dr-dose', r).value, start: $('.dr-start', r).value, stop: $('.dr-stop', r).value
+}));
+function addDrRow(data){
+  const node = cloneTpl($('#drRowTpl'));
+  if (data) ['drug', 'dose', 'start', 'stop'].forEach(k => { $('.dr-' + k, node).value = data[k] || ''; });
+  $('.remove-dr', node).addEventListener('click', () => { node.remove(); updateADR(); });
+  $('.dr-drug', node).addEventListener('input', e => {
+    if (DRUG_LIST.includes(e.target.value)) e.target.value = parseDrugString(e.target.value).name;
+  });
+  drRows.appendChild(node);
+}
+$('#addDrBtn').addEventListener('click', () => { addDrRow(); $('.dr-drug', drRows.lastElementChild).focus(); });
+
+// timeline events, oldest first (undated last)
+const tlEvents = () => $$('.tl-row', tlRows)
+  .map(r => ({ date: $('.tl-date', r).value, time: $('.tl-time', r).value, event: $('.tl-event', r).value.trim(), adr: $('.tl-adr', r).checked }))
+  .filter(e => e.event)
+  .sort((a, b) => (a.date ? a.date + a.time : '￿').localeCompare(b.date ? b.date + b.time : '￿'));
+
+const escXml = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+// ponytail: cut by character count (≈0.55 em per char), not measured; Thai vowel marks make it cut a little early
+const clip = (s, width, font) => { const n = Math.max(1, Math.floor(width / (font * 0.55))); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+
+// the 80 x 60 mm sticker as SVG; units are mm
+function adrChartSvg(){
+  const drugs = readDrugs(drRows).filter(d => d.drug.trim());
+  const marks = tlEvents().filter(e => e.adr && e.date);
+  if (!drugs.length && !marks.length) return '';
+  const day = s => Date.parse(s + 'T00:00:00Z') / 864e5;
+  const dates = [...drugs.flatMap(d => [d.start, d.stop]), ...marks.map(e => e.date)].filter(Boolean).map(day);
+  if (!dates.length) dates.push(day($('#adrDate').value || todayISO()));
+  const d0 = Math.min(...dates), nDays = Math.max(...dates) - d0 + 1;
+
+  const W = 80, H = 60, pad = 2.5, labelW = 19;
+  const x0 = pad + labelW, x1 = W - pad - 1.5;
+  const dayW = (x1 - x0) / nDays;
+  const xOf = s => x0 + (day(s) - d0 + 0.5) * dayW;
+  const noteH = 2.8, nNotes = Math.min(marks.length, 4); // ponytail: at most 4 ADR notes fit under the chart
+  const py0 = 11, py1 = H - pad - nNotes * noteH - (marks.length ? 4 : 0.5);
+  const rowH = (py1 - py0) / Math.max(drugs.length, 1);
+  const font = Math.min(2.6, Math.max(1.6, rowH * 0.5));
+  const out = [];
+  const text = (x, y, size, s, attrs = '') => out.push(`<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-size="${size}" ${attrs}>${escXml(s)}</text>`);
+
+  const drug = fieldVal('adrDrug'), reaction = fieldVal('adrReaction');
+  const year = new Date(d0 * 864e5).getUTCFullYear() + 543;
+  text(pad, pad + 2.6, 3, clip(['ADR timeline', [drug, reaction].filter(Boolean).join(' → ')].filter(Boolean).join(' · '), W - 2 * pad - 9, 3), 'font-weight="700"');
+  text(W - pad, pad + 2.6, 2.2, `พ.ศ. ${year}`, 'text-anchor="end"');
+
+  // date axis: a label every k days so they don't overlap
+  const k = Math.ceil(6 / dayW);
+  for (let i = 0; i < nDays; i += k){
+    const x = x0 + (i + 0.5) * dayW, dt = new Date((d0 + i) * 864e5);
+    text(x, py0 - 1.6, 2.1, `${dt.getUTCDate()}/${dt.getUTCMonth() + 1}`, 'text-anchor="middle"');
+    out.push(`<line x1="${x}" y1="${py0 - 0.8}" x2="${x}" y2="${py1}" stroke="#999" stroke-width="0.15" stroke-dasharray="0.6 0.6"/>`);
+  }
+  out.push(`<line x1="${x0}" y1="${py0 - 0.8}" x2="${x1 + 1.5}" y2="${py0 - 0.8}" stroke="#000" stroke-width="0.2"/>`);
+
+  // ADR lines go under the bars; dates with more than one event share a label (R1,R2)
+  const byDate = {};
+  marks.forEach((e, i) => { (byDate[e.date] ||= []).push('R' + (i + 1)); });
+  Object.entries(byDate).forEach(([d, rs]) => {
+    const x = xOf(d);
+    out.push(`<line x1="${x}" y1="${py0 - 0.8}" x2="${x}" y2="${py1 + 0.6}" stroke="#c00" stroke-width="0.35" stroke-dasharray="1 0.5"/>`);
+    out.push(`<path d="M${x - 0.9} ${py1 + 0.6}h1.8l-0.9 1.3z" fill="#c00"/>`);
+    text(x, py1 + 3.9, 2.2, rs.join(','), 'text-anchor="middle" font-weight="700" fill="#c00"');
+  });
+
+  drugs.forEach((d, i) => {
+    const cy = py0 + rowH * (i + 0.5);
+    const showDose = d.dose.trim() && rowH >= 3.6;
+    const y = showDose ? cy + rowH * 0.18 : cy;
+    text(pad, y + font * 0.35, font, clip(d.drug.trim(), labelW - 1, font), 'font-weight="600"');
+    const xs = d.start ? xOf(d.start) : x0, xe = d.stop ? xOf(d.stop) : x1 + 1.5;
+    out.push(`<line x1="${xs}" y1="${y}" x2="${xe}" y2="${y}" stroke="#000" stroke-width="0.4"/>`);
+    // start: open circle, or ◀ when the drug was started before the chart
+    out.push(d.start ? `<circle cx="${xs}" cy="${y}" r="0.75" fill="#fff" stroke="#000" stroke-width="0.3"/>`
+      : `<path d="M${xs} ${y}l1.3 -0.8v1.6z"/>`);
+    // stop: circle with a cross, or ▶ when still taking it
+    out.push(d.stop ? `<circle cx="${xe}" cy="${y}" r="0.75" fill="#fff" stroke="#000" stroke-width="0.3"/><path d="M${xe - 0.5} ${y - 0.5}l1 1m0 -1l-1 1" stroke="#000" stroke-width="0.25"/>`
+      : `<path d="M${xe} ${y}l-1.3 -0.8v1.6z"/>`);
+    if (showDose){
+      const fs = Math.min(font * 0.8, 2);
+      text((xs + xe) / 2, y - 0.9, fs, clip(d.dose.trim(), Math.max(xe - xs, 12), fs), 'text-anchor="middle"');
+    }
+  });
+
+  marks.slice(0, nNotes).forEach((e, i) => {
+    const s = `R${i + 1} ${toThaiShort(e.date)}${e.time ? ' ' + e.time : ''}: ${e.event}`;
+    text(pad, H - pad - (nNotes - 1 - i) * noteH - 0.4, 2.2, clip(s, W - 2 * pad, 2.2), 'fill="#c00"');
+  });
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm" font-family="Kanit, 'Leelawadee UI', sans-serif">${out.join('')}</svg>`;
+}
+
+function renderAdrChart(){
+  const svg = adrChartSvg();
+  $('#adrChart').innerHTML = svg || '<div class="adr-chart-empty">ใส่ชื่อยาด้านบน และติ๊ก ADR ที่เหตุการณ์ใน Timeline เพื่อสร้างกราฟ</div>';
+}
+
+$('#adrChartPrint').addEventListener('click', async () => {
+  const svg = adrChartSvg();
+  if (!svg){ showFlash('กรุณาใส่ยาหรือเหตุการณ์ ADR ก่อนพิมพ์'); return; }
+  await document.fonts.ready;
+  printArea.innerHTML = `<div class="sticker">${svg}</div>`;
+  printArea.dataset.text = stickerKey(); // so beforeprint keeps the chart instead of rebuilding the note sticker
+  window.addEventListener('afterprint', () => { printArea.dataset.text = ''; }, { once: true }); // next Ctrl+P prints the note again
+  window.print();
 });
 
 // ----- Naranjo checklist (optional) -----
@@ -2197,10 +2358,7 @@ function generateADR(){
   const lines = [`Pharmacist's note: ADR Service (${PHARMACIST_NAME}) ${toThaiShort($('#adrDate').value) || '-'}`];
   lines.push(soapLine('S', fieldVal('adrS')));
 
-  const events = $$('.tl-row', tlRows)
-    .map(r => ({ date: $('.tl-date', r).value, time: $('.tl-time', r).value, event: $('.tl-event', r).value.trim() }))
-    .filter(e => e.event)
-    .sort((a, b) => (a.date ? a.date + a.time : '￿').localeCompare(b.date ? b.date + b.time : '￿')); // undated last
+  const events = tlEvents();
   if (events.length){
     lines.push('Timeline:');
     events.forEach(e => lines.push(`- ${[toThaiShort(e.date), e.time, e.event].filter(Boolean).join(' ')}`));
@@ -2222,7 +2380,7 @@ function generateADR(){
   lines.push(soapLine('P', [planItems.join(', '), fieldVal('adrP')].filter(Boolean).join('\n')));
   return lines.filter(Boolean).join('\n');
 }
-function updateADR(){ $('#adrOutput').value = generateADR(); scheduleSave(); }
+function updateADR(){ $('#adrOutput').value = generateADR(); renderAdrChart(); scheduleSave(); }
 
 // ----- Pharmacist's note -----
 function generatePN(){
