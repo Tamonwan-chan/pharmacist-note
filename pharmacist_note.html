@@ -24,7 +24,8 @@
      Text colours pass WCAG AA 4.5:1 on paper; mustard is too light for white text, so its badges use ink. */
   :root{
     --bg-grouped:#f2eadc; --bg-cell:#fffaf2;
-    --label:#3b2f26; --label-2:rgba(59,47,38,0.78); --label-3:rgba(59,47,38,0.32);
+    --label:#3b2f26; --label-2:rgba(59,47,38,0.78); --label-3:rgba(59,47,38,0.56); /* borders of controls: 3:1 */
+    --placeholder:rgba(59,47,38,0.74); /* 4.5:1 on the input fill */
     --separator:#ece1cf; --fill-3:rgba(138,106,72,0.12);
     --blue:#2f6690; --red:#b3412e; --orange:#e0a13a; --green:#4d7a3a; --indigo:#6b5b95;
     --radius-group:22px;
@@ -43,6 +44,8 @@
     --c-note:var(--orange); --c-output:var(--green);
   }
   *{box-sizing:border-box;}
+  :root{accent-color:var(--blue);} /* native date/time pickers in the paper palette */
+  ::selection{background:color-mix(in srgb, var(--blue) 22%, transparent);}
   body{
     margin:0; padding:32px 16px 96px;
     font-family:var(--font); font-size:17px; line-height:22px;
@@ -98,11 +101,11 @@
     outline:none; transition:background .15s, box-shadow .15s;
     box-shadow:inset 0 1px 3px rgba(90,60,30,0.14); /* pressed into the paper */
   }
-  ::placeholder{color:var(--label-3); opacity:1;}
+  ::placeholder{color:var(--placeholder); opacity:1; font-weight:400;} /* lighter weight keeps it apart from typed values */
   input:focus, textarea:focus, select:focus{background:#fff; box-shadow:0 0 0 2px var(--blue);}
   select, select:focus{
     appearance:none; -webkit-appearance:none; padding-right:34px; cursor:pointer;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233c3c43' stroke-opacity='.6' stroke-width='2'/%3E%3C/svg%3E");
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233b2f26' stroke-opacity='.7' stroke-width='2'/%3E%3C/svg%3E");
     background-repeat:no-repeat; background-position:right 13px center;
   }
   input:disabled, textarea:disabled{opacity:.4;}
@@ -118,16 +121,17 @@
   .btn:hover{filter:brightness(0.96);}
   .btn:active{transform:translateY(2px); box-shadow:0 0 0 var(--edge-2);} /* pressed flat */
   .btn-sm{min-height:28px; padding:4px 10px;}
-  .btn-icon{width:28px; padding:0; font-size:10px;}
+  .btn-icon{width:28px; padding:0;}
+  .btn-icon svg{width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
   .btn-danger{color:var(--red);}
   .btn-accent{background:var(--blue); color:#fff; font-weight:600; box-shadow:0 3px 0 #1f4766, 0 5px 10px -4px rgba(31,71,102,0.5);}
   .btn-lg{min-height:50px; padding:14px 20px; font-size:17px; line-height:22px; width:100%;}
-  button:focus-visible, .toggle:focus-visible, .check:focus-visible{outline:2px solid var(--blue); outline-offset:2px;}
+  button:focus-visible, a:focus-visible, .toggle:focus-visible, .check:focus-visible{outline:2px solid var(--blue); outline-offset:2px;}
 
   /* toggle switch */
   .toggle{
     appearance:none; -webkit-appearance:none; position:relative; flex:0 0 auto;
-    width:64px; height:28px; margin:0; border-radius:100px; background:rgba(120,120,128,0.16);
+    width:64px; height:28px; margin:0; border-radius:100px; background:var(--fill-3); box-shadow:inset 0 0 0 1.5px #a08a6a; /* 3:1 edge so the off state is visible */
     cursor:pointer; transition:background .25s;
   }
   .toggle::before{
@@ -135,7 +139,7 @@
     background:#fff; box-shadow:0 3px 8px rgba(0,0,0,0.15), 0 1px 1px rgba(0,0,0,0.06);
     transition:transform .25s cubic-bezier(.3,.7,.4,1.2);
   }
-  .toggle:checked{background:var(--green);}
+  .toggle:checked{background:var(--green); box-shadow:none;}
   .toggle:checked::before{transform:translateX(22px);}
 
   /* circular checkmark (List edit button, selected state) */
@@ -221,7 +225,8 @@
   .flash.show{opacity:1; transform:translate(-50%,0);}
 
   /* header + help sheet */
-  .page-head{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:24px;}
+  .page-head{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:8px 12px; margin-bottom:24px;} /* buttons drop under the title on narrow screens */
+  .page-head > div:first-child{flex:1 1 300px; min-width:0;} /* the title wraps before the buttons do */
   .head-actions{display:flex; gap:8px; flex:0 0 auto; margin:8px 16px 0 0;}
 
   /* saved records (IndexedDB) */
@@ -241,7 +246,7 @@
     box-shadow:var(--paper-edge), 0 20px 40px -10px rgba(59,47,38,0.35);
   }
   .sheet::backdrop{background:rgba(59,47,38,0.3);}
-  .sheet-head{position:sticky; top:0; z-index:1; display:flex; justify-content:space-between; align-items:center; padding:16px 16px 8px 32px; background:var(--bg-grouped);}
+  .sheet-head{position:sticky; top:0; z-index:1; display:flex; justify-content:space-between; align-items:center; padding:16px 16px 8px 32px; background:var(--grain), var(--bg-grouped);}
   .sheet-head h2{margin:0; font-size:20px; line-height:25px; font-weight:600;}
   .sheet-body{padding:8px 16px 20px;}
   .group-label{padding:20px 16px 6px; font-size:13px; line-height:18px; color:var(--label-2);}
@@ -376,7 +381,7 @@
   body{padding-left:248px;}
   .sidebar{
     position:fixed; top:0; left:0; bottom:0; width:232px; padding:32px 12px;
-    display:flex; flex-direction:column; gap:4px; padding-bottom:120px;
+    display:flex; flex-direction:column; gap:4px; padding-bottom:120px; overflow-y:auto;
     background:var(--waves) no-repeat bottom / 100% auto, var(--grain), var(--bg-cell);
     box-shadow:2px 0 0 var(--edge-1), 4px 0 0 var(--edge-2), 10px 0 20px -10px rgba(90,60,30,0.3);
   }
@@ -402,6 +407,18 @@
     body{padding:20px 12px 80px;}
     .sidebar{margin:-20px -12px 16px;}
     h1{font-size:28px; line-height:34px;}
+  }
+
+  /* touch screens: 44px targets */
+  @media (pointer:coarse){
+    button, .toggle, .check, select{touch-action:manipulation;}
+    .btn-sm{min-height:44px; padding:8px 14px;}
+    .btn-icon{width:44px;}
+    .rd-step input[type=number]{min-height:44px;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *, *::before, *::after{transition-duration:0s !important;}
   }
 
   @media print{
@@ -967,7 +984,7 @@
   </div>
 </dialog>
 
-<div class="flash" id="flash"></div>
+<div class="flash" id="flash" role="status" aria-live="polite"></div>
 
 <div id="printArea" aria-hidden="true"></div>
 
@@ -1064,7 +1081,7 @@
         </div>
         <div class="field" style="max-width:190px;">
           <label class="fu-label"><input type="checkbox" class="vis-include-fu check" checked>วันนัด f/u</label>
-          <input type="date" class="vis-fu">
+          <input type="date" class="vis-fu" aria-label="วันนัด f/u">
         </div>
       </div>
     </div>
@@ -1078,8 +1095,8 @@
     <div class="med-row-head">
       <span class="med-index"></span>
       <div class="med-actions">
-        <button class="btn btn-sm btn-icon move-up" type="button" title="เลื่อนขึ้น">▲</button>
-        <button class="btn btn-sm btn-icon move-down" type="button" title="เลื่อนลง">▼</button>
+        <button class="btn btn-sm btn-icon move-up" type="button" title="เลื่อนขึ้น" aria-label="เลื่อนขึ้น"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg></button>
+        <button class="btn btn-sm btn-icon move-down" type="button" title="เลื่อนลง" aria-label="เลื่อนลง"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
         <button class="btn btn-sm btn-danger remove-med" type="button">ลบ</button>
       </div>
     </div>
@@ -1228,6 +1245,21 @@ const el = (tag, cls, text) => {
 
 $('#drugListOptions').append(...DRUG_LIST.map(v => new Option(v)));
 
+// links each .field's label to its input: screen readers read it, and a click on the label focuses the field.
+// Inputs without an id get "field-N" (left out of saved SOAP fields, see soapFields)
+let fieldUid = 0;
+function linkLabels(root){
+  $$('.field', root).forEach(f => {
+    const label = $(':scope > label', f), ctl = $(':scope > input, :scope > select, :scope > textarea', f);
+    if (!label || !ctl || label.htmlFor || label.querySelector('input')) return;
+    ctl.id ||= 'field-' + ++fieldUid;
+    label.htmlFor = ctl.id;
+  });
+  return root;
+}
+const cloneTpl = tpl => linkLabels(tpl.content.firstElementChild.cloneNode(true));
+linkLabels(document.body);
+
 const DRUG_PARSE_OVERRIDES = {
   'Mixtard Insulin 30:70 in 10ml Vial/Amp': { name: 'Mixtard Insulin', strength: '70/30' }
 };
@@ -1292,7 +1324,7 @@ const sourceTpl = $('#sourceTpl');
 const visitTpl = $('#visitTpl');
 
 function addSource(withTodayDates, data){
-  const node = sourceTpl.content.firstElementChild.cloneNode(true);
+  const node = cloneTpl(sourceTpl);
   const visitList = $('.visit-list', node);
   if (data) $('.src-facility', node).value = data.facility || '';
   $('.src-facility', node).addEventListener('input', updateOutput);
@@ -1313,7 +1345,7 @@ function addSource(withTodayDates, data){
 }
 
 function addVisit(visitList, withTodayDates, data){
-  const node = visitTpl.content.firstElementChild.cloneNode(true);
+  const node = cloneTpl(visitTpl);
   const medRows = $('.med-rows', node);
   if (data){
     $('.vis-dept', node).value = data.dept || '';
@@ -1392,7 +1424,7 @@ $('#addSourceBtn').addEventListener('click', () => {
 const medTpl = $('#medRowTpl');
 
 function addMedRow(medRows, data){
-  const node = medTpl.content.firstElementChild.cloneNode(true);
+  const node = cloneTpl(medTpl);
   const nameInput = $('.med-name', node);
   const strengthInput = $('.med-strength', node);
   const regimenInput = $('.med-regimen', node);
@@ -1476,7 +1508,7 @@ const allergyRows = $('#allergyRows');
 const allergyTpl = $('#allergyRowTpl');
 
 function addAllergyRow(data){
-  const node = allergyTpl.content.firstElementChild.cloneNode(true);
+  const node = cloneTpl(allergyTpl);
   const drugInput = $('.al-drug', node);
   const reactionInput = $('.al-reaction', node);
   if (data){
@@ -1658,7 +1690,7 @@ function buildStickers(){
   printArea.innerHTML = '';
   let body;
   const newSticker = () => {
-    const node = stickerTpl.content.firstElementChild.cloneNode(true);
+    const node = cloneTpl(stickerTpl);
     printArea.appendChild(node);
     body = $('.sticker-body', node);
   };
@@ -2027,7 +2059,7 @@ savedSearch.addEventListener('input', renderSaved);
 
 // ---------- SOAP pages (ADR + Pharmacist's note) ----------
 // state = { fields: {inputId: value}, timeline: [{date, time, event}] }; every input with an id is saved
-const soapFields = el => $$('input[id], textarea[id], select[id]', el).filter(f => !f.readOnly);
+const soapFields = el => $$('input[id], textarea[id], select[id]', el).filter(f => !f.readOnly && !f.id.startsWith('field-'));
 const fieldVal = id => $('#' + id).value.trim();
 const soapLine = (label, text) => text ? `${label}: ${text}` : null; // empty sections are left out
 
@@ -2070,7 +2102,7 @@ function applySoap(p, s){
 // ----- ADR timeline -----
 const tlRows = $('#tlRows');
 function addTlRow(data){
-  const node = $('#tlRowTpl').content.firstElementChild.cloneNode(true);
+  const node = cloneTpl($('#tlRowTpl'));
   if (data){
     $('.tl-date', node).value = data.date || '';
     $('.tl-time', node).value = data.time || '';
@@ -2426,7 +2458,7 @@ function labelError(){
 }
 
 function makeLabel(l){
-  const node = stickerTpl.content.firstElementChild.cloneNode(true);
+  const node = cloneTpl(stickerTpl);
   node.classList.add('rx');
   const head = el('div', 'rx-head');
   head.append(el('div', 'rx-name', l.name.trim() || 'ชื่อยา'), el('div', 'rx-thai', l.thai.trim()));
@@ -2867,7 +2899,7 @@ function dtLabelRows(){
 }
 
 function addDtRow(data){
-  const node = dtRowTpl.content.firstElementChild.cloneNode(true);
+  const node = cloneTpl(dtRowTpl);
   const med = $('.dt-med', node), reg = $('.dt-reg', node), unit = $('.dt-unit', node), qty = $('.dt-qty', node);
   if (data){
     med.value = data.drug || '';
@@ -2915,7 +2947,7 @@ function addDtRow(data){
 $('#dtAddRow').addEventListener('click', () => { $('.dt-med', addDtRow()).focus(); });
 
 function makeDtLabel(r){
-  const node = stickerTpl.content.firstElementChild.cloneNode(true);
+  const node = cloneTpl(stickerTpl);
   node.classList.add('dt');
   const top = el('div', 'dt-top');
   top.append(el('span', '', `ชื่อ ${dtVal('dtName')}`), el('span', 'dt-hn', `HN ${dtVal('dtHn')}`));
