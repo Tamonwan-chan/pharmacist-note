@@ -434,7 +434,7 @@
   .letter-case{margin:0.4em 0 1em;}
   .letter-body{white-space:pre-wrap; overflow-wrap:anywhere;}
   .letter-chart{margin-top:6mm; break-inside:avoid;}
-  .letter-chart svg{display:block; width:120mm; height:auto;}
+  .letter-chart svg{display:block; width:160mm; max-width:100%; height:auto;}
   .letter-sign{margin:12mm 0 0 auto; width:fit-content; max-width:100%; text-align:center; break-inside:avoid;}
   .letter-sig-space{height:22mm;}
 
@@ -1855,7 +1855,7 @@ async function printLetter(){
     await document.fonts.ready;
     const letter = el('div', 'letter');
     letter.append(el('p', '', 'เรียนผู้ที่มีส่วนเกี่ยวข้อง'), el('p', 'letter-case', `เคส ${name}`), el('div', 'letter-body', $(page.out).value));
-    const svg = page.kind === 'adr' ? adrChartSvg() : '';
+    const svg = page.kind === 'adr' ? adrChartSvg(120, 62) : ''; // wider than the sticker, so the text fits
     if (svg){
       const chart = el('div', 'letter-chart');
       chart.innerHTML = svg;
@@ -2280,11 +2280,24 @@ const tlEvents = () => $$('.tl-row', tlRows)
   .sort((a, b) => (a.date ? a.date + a.time : '￿').localeCompare(b.date ? b.date + b.time : '￿'));
 
 const escXml = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-// ponytail: cut by character count (≈0.55 em per char), not measured; Thai vowel marks make it cut a little early
-const clip = (s, width, font) => { const n = Math.max(1, Math.floor(width / (font * 0.55))); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+// ponytail: cut by character count (≈0.55 em per char), not measured.
+// Counts what you see (Thai vowel and tone marks above/below a letter take no width) and,
+// in a browser with Intl.Segmenter, cuts at the start of a Thai word rather than inside it
+const graphemeSeg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
+const wordSeg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'word' }) : null;
+function clip(s, width, font){
+  const n = Math.max(1, Math.floor(width / (font * 0.55)));
+  if (!graphemeSeg) return s.length > n ? s.slice(0, n - 1) + '…' : s;
+  const g = [...graphemeSeg.segment(s)];
+  if (g.length <= n) return s;
+  let end = g[n - 1].index; // keeps n - 1 characters
+  const word = [...wordSeg.segment(s)].filter(w => w.index <= end).pop();
+  if (word && word.index >= end * 0.6) end = word.index; // don't give up much more than a word
+  return s.slice(0, end).trimEnd() + '…';
+}
 
-// the 80 x 60 mm sticker as SVG; units are mm
-function adrChartSvg(){
+// the drug chart as SVG; units are mm. 80 x 60 is the sticker; the referral letter draws it wider
+function adrChartSvg(W = 80, H = 60){
   const drugs = readDrugs(drRows).filter(d => d.drug.trim());
   const marks = tlEvents().filter(e => e.adr && e.date);
   if (!drugs.length && !marks.length) return '';
@@ -2293,7 +2306,7 @@ function adrChartSvg(){
   if (!dates.length) dates.push(day($('#adrDate').value || todayISO()));
   const d0 = Math.min(...dates), nDays = Math.max(...dates) - d0 + 1;
 
-  const W = 80, H = 60, pad = 2.5, labelW = 19;
+  const pad = 2.5, labelW = 19;
   const x0 = pad + labelW, x1 = W - pad - 1.5;
   const dayW = (x1 - x0) / nDays;
   const xOf = s => x0 + (day(s) - d0 + 0.5) * dayW;
