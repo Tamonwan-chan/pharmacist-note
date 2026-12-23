@@ -18,7 +18,7 @@
 <title>Pharmacist's Note</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@400;700&display=swap">
 <style>
   /* paper-cut theme: cream paper, muted paper colours, cards stacked like cut paper.
      Text colours pass WCAG AA 4.5:1 on paper; mustard is too light for white text, so its badges use ink. */
@@ -428,6 +428,16 @@
     *, *::before, *::after{transition-duration:0s !important;}
   }
 
+  /* referral letter (A4 / Save as PDF) for handing a case to another hospital */
+  .letter{font-family:'Sarabun',var(--font); font-size:15pt; line-height:1.45; color:#000;}
+  .letter p{margin:0;}
+  .letter-case{margin:0.4em 0 1em;}
+  .letter-body{white-space:pre-wrap; overflow-wrap:anywhere;}
+  .letter-chart{margin-top:6mm; break-inside:avoid;}
+  .letter-chart svg{display:block; width:120mm; height:auto;}
+  .letter-sign{margin:12mm 0 0 auto; width:fit-content; max-width:100%; text-align:center; break-inside:avoid;}
+  .letter-sig-space{height:22mm;}
+
   @media print{
     @page{size:80mm 60mm; margin:0;}
     html, body{margin:0; padding:0; background:#fff;}
@@ -473,6 +483,12 @@
           <span class="cell-title">วันที่</span>
           <input type="date" id="noteDate">
         </label>
+        <div class="cell">
+          <div class="field">
+            <label for="mrPatient">ชื่อ - สกุลผู้ป่วย (สำหรับจดหมายส่งต่อ)</label>
+            <input type="text" id="mrPatient" autocomplete="off" placeholder="ไม่บังคับ ใส่เมื่อจะพิมพ์จดหมาย">
+          </div>
+        </div>
         <button class="cell row-btn new-form-btn" type="button">เริ่มฟอร์มใหม่</button>
       </div>
     </section>
@@ -527,6 +543,7 @@
         <div class="toolbar">
           <button class="btn btn-accent btn-lg copy-btn" type="button">คัดลอกข้อความ</button>
           <button class="btn btn-lg print-btn" type="button">พิมพ์สติกเกอร์ (80×60 มม.) · Ctrl+Enter</button>
+          <button class="btn btn-lg letter-btn" type="button">พิมพ์จดหมายส่งต่อ (A4 / PDF)</button>
           <div class="save-status"></div>
         </div>
       </div>
@@ -552,6 +569,12 @@
         <span class="cell-title">วันที่บันทึก</span>
         <input type="date" id="adrDate">
       </label>
+      <div class="cell">
+        <div class="field">
+          <label for="adrPatient">ชื่อ - สกุลผู้ป่วย (สำหรับจดหมายส่งต่อ)</label>
+          <input type="text" id="adrPatient" autocomplete="off" placeholder="ไม่บังคับ ใส่เมื่อจะพิมพ์จดหมาย">
+        </div>
+      </div>
       <div class="cell">
         <div class="segmented">
           <input type="radio" name="adrType" id="adrTypeAllergy" checked><label for="adrTypeAllergy">Drug allergy</label>
@@ -680,6 +703,7 @@
       <div class="toolbar">
         <button class="btn btn-accent btn-lg copy-btn" type="button">คัดลอกข้อความ</button>
         <button class="btn btn-lg print-btn" type="button">พิมพ์สติกเกอร์ (80×60 มม.) · Ctrl+Enter</button>
+        <button class="btn btn-lg letter-btn" type="button">พิมพ์จดหมายส่งต่อ (A4 / PDF)</button>
         <div class="save-status"></div>
       </div>
     </div></div>
@@ -710,6 +734,12 @@
           <input type="text" id="pnTopic" placeholder="เช่น Drug counseling, Warfarin clinic">
         </div>
       </div>
+      <div class="cell">
+        <div class="field">
+          <label for="pnPatient">ชื่อ - สกุลผู้ป่วย (สำหรับจดหมายส่งต่อ)</label>
+          <input type="text" id="pnPatient" autocomplete="off" placeholder="ไม่บังคับ ใส่เมื่อจะพิมพ์จดหมาย">
+        </div>
+      </div>
       <button class="cell row-btn new-form-btn" type="button">เริ่มฟอร์มใหม่</button>
     </div>
   </section>
@@ -738,6 +768,7 @@
       <div class="toolbar">
         <button class="btn btn-accent btn-lg copy-btn" type="button">คัดลอกข้อความ</button>
         <button class="btn btn-lg print-btn" type="button">พิมพ์สติกเกอร์ (80×60 มม.) · Ctrl+Enter</button>
+        <button class="btn btn-lg letter-btn" type="button">พิมพ์จดหมายส่งต่อ (A4 / PDF)</button>
         <div class="save-status"></div>
       </div>
     </div></div>
@@ -861,6 +892,9 @@
           <div class="field"><label for="insToday">วันนี้</label><input type="date" id="insToday"></div>
           <div class="field"><label for="insAppt">วันนัดครั้งถัดไป</label><input type="date" id="insAppt"></div>
         </div>
+        <div class="row">
+          <div class="field"><label for="insPatient">ชื่อ - สกุลผู้ป่วย (สำหรับจดหมายส่งต่อ)</label><input type="text" id="insPatient" autocomplete="off" placeholder="ไม่บังคับ ใส่เมื่อจะพิมพ์จดหมาย"></div>
+        </div>
       </div>
       <div class="cell list-row">
         <span class="cell-title">รวมต่อวัน</span>
@@ -904,6 +938,7 @@
       <div class="toolbar">
         <button class="btn btn-accent btn-lg copy-btn" type="button">คัดลอกข้อความ</button>
         <button class="btn btn-lg print-btn" type="button">พิมพ์สติกเกอร์ (80×60 มม.) · Ctrl+Enter</button>
+        <button class="btn btn-lg letter-btn" type="button">พิมพ์จดหมายส่งต่อ (A4 / PDF)</button>
       </div>
     </div></div>
   </section>
@@ -970,6 +1005,7 @@
       <textarea class="output" id="dtOutput" readonly></textarea>
       <div class="toolbar">
         <button class="btn btn-accent btn-lg copy-btn" type="button">คัดลอกข้อความ</button>
+        <button class="btn btn-lg letter-btn" type="button">พิมพ์จดหมายส่งต่อ (A4 / PDF)</button>
         <div class="save-status"></div>
       </div>
     </div></div>
@@ -1585,7 +1621,7 @@ function toggleAllergyBlock(){
 
 const PHARMACIST_NAME = 'ภญ.ธมลวรรณ';
 
-['noteDate','freeNote'].forEach(id => {
+['noteDate','freeNote','mrPatient'].forEach(id => {
   $('#' + id).addEventListener('input', updateOutput);
 });
 
@@ -1801,6 +1837,51 @@ async function printSticker(){
 
 $$('.print-btn').forEach(btn => btn.addEventListener('click', printSticker));
 
+// ---------- Referral letter (A4; Save as PDF in the print dialog) ----------
+// for handing a case to another hospital: greeting, patient name, the note as copied, then the signature block
+const LETTER_NAME_FIELD = { mr: '#mrPatient', adr: '#adrPatient', note: '#pnPatient', insulin: '#insPatient', downtime: '#dtName' };
+const LETTER_SIGNER = ['ภญ.ธมลวรรณ จันทร์แก้ว', 'โรงพยาบาลสันกำแพง', 'โทร 0908997926 (ห้องยาผู้ป่วยนอก โรงพยาบาลสันกำแพง)'];
+// the sticker size is the default @page; this later rule wins while a letter is printing
+const letterPage = el('style', '', '@media print{@page{size:A4; margin:20mm 20mm 18mm 25mm;}}');
+
+async function printLetter(){
+  if (printing) return;
+  const nameInput = $(LETTER_NAME_FIELD[page.kind]);
+  const name = nameInput.value.trim();
+  if (!name){ showFlash('กรุณาใส่ชื่อ - สกุลผู้ป่วยก่อนพิมพ์จดหมาย'); nameInput.focus(); return; }
+  printing = true;
+  try{
+    await Promise.all([document.fonts.load('15pt Sarabun'), document.fonts.load('bold 15pt Sarabun')]).catch(() => {});
+    await document.fonts.ready;
+    const letter = el('div', 'letter');
+    letter.append(el('p', '', 'เรียนผู้ที่มีส่วนเกี่ยวข้อง'), el('p', 'letter-case', `เคส ${name}`), el('div', 'letter-body', $(page.out).value));
+    const svg = page.kind === 'adr' ? adrChartSvg() : '';
+    if (svg){
+      const chart = el('div', 'letter-chart');
+      chart.innerHTML = svg;
+      letter.append(chart);
+    }
+    const sign = el('div', 'letter-sign');
+    sign.append(el('p', '', 'ด้วยความเคารพ'), el('div', 'letter-sig-space'), ...LETTER_SIGNER.map(t => el('p', '', t)));
+    letter.append(sign);
+    printArea.replaceChildren(letter);
+    printArea.dataset.text = stickerKey(); // so beforeprint keeps the letter instead of rebuilding the sticker
+    document.head.appendChild(letterPage);
+    const title = document.title;
+    document.title = `ส่งต่อ ${name}`; // the PDF's file name
+    window.addEventListener('afterprint', () => {
+      letterPage.remove();
+      document.title = title;
+      printArea.dataset.text = ''; // next Ctrl+P prints the sticker again
+    }, { once: true });
+    window.print();
+  } finally {
+    printing = false;
+  }
+}
+
+$$('.letter-btn').forEach(btn => btn.addEventListener('click', printLetter));
+
 // Ctrl+Enter prints on every page; runs in the capture phase so field-level Enter handlers don't also fire
 window.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return;
@@ -1822,6 +1903,7 @@ $('#helpBtn').addEventListener('click', () => $('#helpDialog').showModal());
 // ---------- Clear form ----------
 function resetForm(){
   $('#noteDate').value = todayISO();
+  $('#mrPatient').value = '';
   $('#allergyNo').checked = true;
   allergyRows.innerHTML = '';
   $('#allergyBlock').style.display = 'none';
@@ -1845,6 +1927,7 @@ function readState(){
   const val = (sel, ctx) => $(sel, ctx).value;
   return {
     noteDate: $('#noteDate').value,
+    patient: $('#mrPatient').value,
     allergyYes: $('#allergyYes').checked,
     allergies: $$('.allergy-row', allergyRows).map(r => ({ drug: val('.al-drug', r), reaction: val('.al-reaction', r) })),
     multiSource: $('#multiSource').checked,
@@ -1867,7 +1950,7 @@ function readState(){
 // anything typed besides the default dates
 function hasContent(s){
   const filled = x => x && String(x).trim() !== '';
-  return filled(s.freeNote) || s.allergyYes
+  return filled(s.freeNote) || filled(s.patient) || s.allergyYes
     || s.allergies.some(a => filled(a.drug) || filled(a.reaction))
     || s.sources.some(src => filled(src.facility) || src.visits.some(v =>
          filled(v.dept) || v.meds.some(m => filled(m.name) || filled(m.strength) || filled(m.regimen))));
@@ -1877,6 +1960,7 @@ function applyState(s){
   suppressSave = true;
   try{
     $('#noteDate').value = s.noteDate || '';
+    $('#mrPatient').value = s.patient || '';
     $('#allergyYes').checked = !!s.allergyYes;
     $('#allergyNo').checked = !s.allergyYes;
     allergyRows.innerHTML = '';
@@ -2014,7 +2098,8 @@ function recordSummary(rec){
   const places = sources.map(s => (s.facility || '').trim()).filter(Boolean);
   const meds = sources.flatMap(s => s.visits.flatMap(v => v.meds))
     .map(m => (m.name || '').trim()).filter(Boolean);
-  return { title: places.join(', ') || 'ไม่ระบุสถานที่รับยา', meta: `${meds.length} รายการยา`, detail: meds.join(', ') };
+  const patient = ((rec.state && rec.state.patient) || '').trim();
+  return { title: places.join(', ') || 'ไม่ระบุสถานที่รับยา', meta: [patient, `${meds.length} รายการยา`].filter(Boolean).join(' · '), detail: meds.join(', ') };
 }
 
 async function renderSaved(){
@@ -2961,6 +3046,7 @@ function renderInsulin(){
 
 function resetInsulin(){
   $$('.ins-dose').forEach(i => { i.value = ''; });
+  $('#insPatient').value = '';
   const today = isoToUTC(todayISO());
   $('#insToday').value = utcToISO(today);
   $('#insAppt').value = utcToISO(today + 60 * DAY_MS); // default appointment: 60 days out
@@ -3227,7 +3313,7 @@ const PAGES = {
       const f = rec.state.fields || {};
       return {
         title: [f.adrDrug, f.adrReaction].map(firstLine).filter(Boolean).join(' → ') || 'ไม่ระบุยาที่สงสัย',
-        meta: f.adrTypeADR ? 'ADR' : 'Drug allergy',
+        meta: [firstLine(f.adrPatient), f.adrTypeADR ? 'ADR' : 'Drug allergy'].filter(Boolean).join(' · '),
         detail: firstLine(f.adrS)
       };
     }
@@ -3239,7 +3325,7 @@ const PAGES = {
     reset: () => applySoap(PAGES.note, { fields: { pnDate: todayISO() } }),
     summary: rec => {
       const f = rec.state.fields || {};
-      return { title: firstLine(f.pnTopic) || "Pharmacist's note", meta: '', detail: firstLine(f.pnS) || firstLine(f.pnA) };
+      return { title: firstLine(f.pnTopic) || "Pharmacist's note", meta: firstLine(f.pnPatient), detail: firstLine(f.pnS) || firstLine(f.pnA) };
     }
   },
   // quick labels are not saved: nothing about the patient is on them
