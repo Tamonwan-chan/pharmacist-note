@@ -902,7 +902,7 @@
         <span class="ins-total ins-num" id="insDaily">0 ยูนิต/วัน</span>
       </div>
       <div class="cell list-row">
-        <span class="cell-title">ไซริงค์ที่ต้องใช้ (ครั้งที่ฉีด/วัน × จำนวนวัน ปัดขึ้นทีละ 5)</span>
+        <span class="cell-title">ไซริงค์ที่ต้องใช้ (วันละ 1 อัน ปัดขึ้นทีละ 5)</span>
         <span class="ins-total ins-num" id="insSyringes">0 อัน</span>
       </div>
       <div class="cell ins-error" id="insError" hidden>วันนัดต้องไม่อยู่ก่อนวันนี้</div>
@@ -2999,7 +2999,7 @@ function generateInsulin(s, plan){
   const given = s.doses.filter(d => d.units).map(d => `${d.label} ${d.units}`);
   lines.push(`- ขนาดยา ${given.length ? given.join(', ') + ' = ' : ''}${fmtInt(s.daily)} ยูนิต/วัน`);
   lines.push(`- ถึงวันนัด ${toThaiShort(utcToISO(s.t1))} รวม ${fmtInt(s.daysTotal)} วัน ใช้ ${fmtInt(s.daily * s.daysTotal)} ยูนิต`);
-  if (given.length) lines.push(`- ไซริงค์ ${fmtInt(roundUp5(given.length * s.daysTotal))} อัน (${given.length} ครั้ง/วัน × ${fmtInt(s.daysTotal)} วัน = ${fmtInt(given.length * s.daysTotal)} ปัดขึ้นทีละ 5)`);
+  if (given.length) lines.push(`- ไซริงค์ ${fmtInt(roundUp5(s.daysTotal))} อัน (วันละ 1 อัน × ${fmtInt(s.daysTotal)} วัน ปัดขึ้นทีละ 5)`);
   if (!plan) return lines.concat('- ไม่ได้สั่งอินซูลิน ไม่ต้องจ่ายยา').join('\n');
   lines.push(`- จ่าย ${fmtInt(plan.vials.length)} ขวด (1 ขวด = 1,000 ยูนิต)`
     + (plan.totalWaste ? ` ทิ้งเมื่อครบ 28 วันรวม ${fmtInt(plan.totalWaste)} ยูนิต` : ''));
@@ -3017,9 +3017,9 @@ function renderInsulin(){
   $('#insError').hidden = s.valid;
   // the days box mirrors the dates, except while the user is typing in it
   if (document.activeElement !== $('#insDaysIn')) $('#insDaysIn').value = s.valid ? s.daysTotal : '';
-  const shots = s.doses.filter(d => d.units > 0).length; // injections per day
+  // 1 syringe per day, whatever the number of injections
   $('#insSyringes').textContent = s.valid
-    ? (shots ? `${fmtInt(shots)} × ${fmtInt(s.daysTotal)} = ${fmtInt(shots * s.daysTotal)} → ${fmtInt(roundUp5(shots * s.daysTotal))} อัน` : '0 อัน')
+    ? (s.daily > 0 ? `${fmtInt(s.daysTotal)} → ${fmtInt(roundUp5(s.daysTotal))} อัน` : '0 อัน')
     : '–';
   const plan = s.valid && s.daily > 0 ? computeInsulinPlan(s.daily, s.daysTotal) : null;
 
