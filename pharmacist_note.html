@@ -902,10 +902,6 @@
         <span class="ins-total ins-num" id="insDaily">0 ยูนิต/วัน</span>
       </div>
       <div class="cell list-row">
-        <span class="cell-title">จำนวนวันถึงวันนัด (รวมวันนี้และวันนัด)</span>
-        <span class="ins-total ins-num" id="insDaysTop">0 วัน</span>
-      </div>
-      <div class="cell list-row">
         <span class="cell-title">ไซริงค์ที่ต้องใช้ (ครั้งที่ฉีด/วัน × จำนวนวัน ปัดขึ้นทีละ 5)</span>
         <span class="ins-total ins-num" id="insSyringes">0 อัน</span>
       </div>
@@ -3022,7 +3018,6 @@ function renderInsulin(){
   // the days box mirrors the dates, except while the user is typing in it
   if (document.activeElement !== $('#insDaysIn')) $('#insDaysIn').value = s.valid ? s.daysTotal : '';
   const shots = s.doses.filter(d => d.units > 0).length; // injections per day
-  $('#insDaysTop').textContent = s.valid ? `${fmtInt(s.daysTotal)} วัน` : '–';
   $('#insSyringes').textContent = s.valid
     ? (shots ? `${fmtInt(shots)} × ${fmtInt(s.daysTotal)} = ${fmtInt(shots * s.daysTotal)} → ${fmtInt(roundUp5(shots * s.daysTotal))} อัน` : '0 อัน')
     : '–';
