@@ -2999,9 +2999,9 @@ function generateInsulin(s, plan){
   const given = s.doses.filter(d => d.units).map(d => `${d.label} ${d.units}`);
   lines.push(`- ขนาดยา ${given.length ? given.join(', ') + ' = ' : ''}${fmtInt(s.daily)} ยูนิต/วัน`);
   lines.push(`- ถึงวันนัด ${toThaiShort(utcToISO(s.t1))} รวม ${fmtInt(s.daysTotal)} วัน ใช้ ${fmtInt(s.daily * s.daysTotal)} ยูนิต`);
-  if (given.length) lines.push(`- ไซริงค์ ${fmtInt(roundUp5(s.daysTotal))} อัน (วันละ 1 อัน × ${fmtInt(s.daysTotal)} วัน ปัดขึ้นทีละ 5)`);
   if (!plan) return lines.concat('- ไม่ได้สั่งอินซูลิน ไม่ต้องจ่ายยา').join('\n');
-  lines.push(`- จ่าย ${fmtInt(plan.vials.length)} ขวด (1 ขวด = 1,000 ยูนิต)`
+  // syringes: 1 a day, rounded up to a lot of 5
+  lines.push(`- จ่าย ${fmtInt(plan.vials.length)} ขวด, ไซริงค์ ${fmtInt(roundUp5(s.daysTotal))} อัน (1 ขวด = 1,000 ยูนิต)`
     + (plan.totalWaste ? ` ทิ้งเมื่อครบ 28 วันรวม ${fmtInt(plan.totalWaste)} ยูนิต` : ''));
   plan.vials.forEach((v, i) => {
     const open = toThaiShort(utcToISO(s.t0 + v.startDay * DAY_MS));
