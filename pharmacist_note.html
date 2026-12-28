@@ -236,7 +236,7 @@
   .saved-main{flex:1; min-width:200px;}
   .saved-title{display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600;}
   .saved-meta{font-size:13px; line-height:18px; color:var(--label-2);}
-  .saved-meds{font-size:13px; line-height:18px; color:var(--label-2); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+  .saved-meds{font-size:13px; line-height:18px; color:var(--label-2); display:-webkit-box; -webkit-line-clamp:2; line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
   .saved-actions{display:flex; gap:6px; flex:0 0 auto;}
   .saved-empty{color:var(--label-2); font-size:15px; text-align:center; padding:20px 16px;}
   .sheet{
@@ -430,6 +430,13 @@
 
   /* referral letter (A4 / Save as PDF) for handing a case to another hospital */
   .letter{font-family:'Sarabun',var(--font); font-size:15pt; line-height:1.45; color:#000;}
+  /* the page margin is 0 (see letterPage), so the blank edges come from here;
+     the table's empty head and foot repeat on every page of a long letter */
+  .letter-sheet{width:100%; border-collapse:collapse;}
+  .letter-sheet td{padding:0 20mm 0 25mm;}
+  .letter-sheet thead, .letter-sheet tfoot{break-inside:avoid;}
+  .letter-sheet thead td{height:20mm;}
+  .letter-sheet tfoot td{height:18mm;}
   .letter p{margin:0;}
   .letter-case{margin:0.4em 0 1em;}
   .letter-body{white-space:pre-wrap; overflow-wrap:anywhere;}
@@ -1846,8 +1853,9 @@ $$('.print-btn').forEach(btn => btn.addEventListener('click', printSticker));
 // for handing a case to another hospital: greeting, patient name, the note as copied, then the signature block
 const LETTER_NAME_FIELD = { mr: '#mrPatient', adr: '#adrPatient', note: '#pnPatient', insulin: '#insPatient', downtime: '#dtName' };
 const LETTER_SIGNER = ['ภญ.ธมลวรรณ จันทร์แก้ว', 'โรงพยาบาลสันกำแพง', 'โทร 0908997926 (ห้องยาผู้ป่วยนอก โรงพยาบาลสันกำแพง)'];
-// the sticker size is the default @page; this later rule wins while a letter is printing
-const letterPage = el('style', '', '@media print{@page{size:A4; margin:20mm 20mm 18mm 25mm;}}');
+// the sticker size is the default @page; this later rule wins while a letter is printing.
+// margin 0 leaves the browser no room for its own header and footer (date, title, web address)
+const letterPage = el('style', '', '@media print{@page{size:A4; margin:0;}}');
 
 async function printLetter(){
   if (printing) return;
@@ -1869,7 +1877,10 @@ async function printLetter(){
     const sign = el('div', 'letter-sign');
     sign.append(el('p', '', 'ด้วยความเคารพ'), el('div', 'letter-sig-space'), ...LETTER_SIGNER.map(t => el('p', '', t)));
     letter.append(sign);
-    printArea.replaceChildren(letter);
+    const sheet = el('table', 'letter-sheet');
+    sheet.innerHTML = '<thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td></td></tr></tbody>';
+    $('tbody td', sheet).append(letter);
+    printArea.replaceChildren(sheet);
     printArea.dataset.text = stickerKey(); // so beforeprint keeps the letter instead of rebuilding the sticker
     document.head.appendChild(letterPage);
     const title = document.title;
