@@ -1864,7 +1864,8 @@ async function printLetter(){
   if (!name){ showFlash('กรุณาใส่ชื่อ - สกุลผู้ป่วยก่อนพิมพ์จดหมาย'); nameInput.focus(); return; }
   printing = true;
   try{
-    await Promise.all([document.fonts.load('15pt Sarabun'), document.fonts.load('bold 15pt Sarabun')]).catch(() => {});
+    // Thai and English are separate font files; the sample text makes both load, or Thai prints in a fallback font
+    await Promise.all([document.fonts.load('15pt Sarabun', 'กA'), document.fonts.load('bold 15pt Sarabun', 'กA')]).catch(() => {});
     await document.fonts.ready;
     const letter = el('div', 'letter');
     letter.append(el('p', '', 'เรียนผู้ที่มีส่วนเกี่ยวข้อง'), el('p', 'letter-case', `เคส ${name}`), el('div', 'letter-body', $(page.out).value));
